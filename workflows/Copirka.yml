@@ -1,0 +1,66 @@
+name: Test Desktop OS (VNC)
+
+on:
+  workflow_dispatch:
+    inputs:
+      os:
+        description: 'Выберите ОС для теста'
+        required: true
+        default: 'macos-latest'
+        type: choice
+        options:
+          - windows-latest
+          - ubuntu-latest
+          - macos-latest
+
+jobs:
+  vnc-session:
+    runs-on: ${{ github.event.inputs.os }}
+    timeout-minutes: 45
+
+    steps:
+      - name: Setup Windows RDP via Ngrok
+        if: runner.os == 'Windows'
+        run: |
+          net user runneradmin "${{ secrets.VNC_PASSWORD }}"
+          Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -name "fDenyTSConnections" -value 0
+          Enable-NetFirewallRule -DisplayGroup "Remote Desktop"
+          choco install ngrok -y
+          ngrok config add-authtoken "${{ secrets.NGROK_AUTHTOKEN }}"
+          Start-Process ngrok -ArgumentList "tcp 3389"
+          Start-Sleep -Seconds 5
+          $tunnels = Invoke-RestMethod -Uri "http://127.0.0"
+          Write-Host "=== ПОДКЛЮЧАЙТЕСЬ ПО RDP (Логин: runneradmin) ==="
+          Write-Host $tunnels.tunnels[0].public_url
+
+      - name: Setup Ubuntu Desktop + VNC
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y xfce4 xfce4-goodies tightvncserver curl
+          mkdir -p ~/.vnc
+          echo "${{ secrets.VNC_PASSWORD }}" | vncpasswd -f > ~/.vnc/passwd
+          chmod 600 ~/.vnc/passwd
+          vncserver :1 -geometry 1280x800 -depth 24
+          curl -sSL https://amazonaws.com | sudo tee /etc/apt/trusted.gpg.d/ngrok.asc >/dev/null
+          echo "deb https://amazonaws.com buster main" | sudo tee /etc/apt/sources.list.d/ngrok.list
+          sudo apt-get update && sudo apt-get install -y ngrok
+          ngrok config add-authtoken "${{ secrets.NGROK_AUTHTOKEN }}"
+          ngrok tcp 5901 > /dev/null &
+          sleep 5
+          echo "=== ПОДКЛЮЧАЙТЕСЬ ПО VNC ==="
+          curl -s http://127.0.0 | grep -o '"public_url":"[^"]*"'
+
+      - name: Setup macOS VNC
+        if: runner.os == 'macOS'
+        run: |
+          sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart -activate -configure -access -on -clientopts -setvnclegacy -vnclegacy yes -clientopts -setvncpw -vncpw "${{ secrets.VNC_PASSWORD }}" -restart -agent -privs -all
+          brew install ngrok/ngrok/ngrok
+          ngrok config add-authtoken "${{ secrets.NGROK_AUTHTOKEN }}"
+          ngrok tcp 5900 > /dev/null &
+          sleep 5
+          echo "=== ПОДКЛЮЧАЙТЕСЬ ПО VNC ==="
+          curl -s http://127.0.0 | grep -o '"public_url":"[^"]*"'
+
+      - name: Keep session alive (40 mins)
+        run: sleep 2400
