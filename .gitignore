@@ -1,0 +1,36 @@
+# === Dependencies ===
+node_modules/
+
+# === Build artifacts ===
+dist/
+build-tmp/
+tmp-readme/
+build.log
+
+# === NW.js engine (large binaries + download cache) ===
+# The engine is fetched at runtime by scripts/install_nw.js and must never be committed.
+engine/
+!engine/.gitkeep
+
+# === Development browser profile / user data ===
+_dev_portable_userdata/
+
+# === Secrets & runtime state (never commit!) ===
+**/copirka_vault/
+*.sqlite
+*.sqlite3
+*.key
+machine.key
+eula_accepted
+.env
+.env.*
+
+# === Logs ===
+*.log
+!build.log.example
+
+# === OS / editor noise ===
+Thumbs.db
+.DS_Store
+desktop.ini
+*.tmp

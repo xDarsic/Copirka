@@ -1,0 +1,162 @@
+{
+  "app": {
+    "executableName": "Copirka2",
+    "macBundleId": "com.xdarsic.copirka2"
+  },
+  "nw": {
+    "defaultVersion": "0.121.0",
+    "downloadUrlTemplate": "https://dl.nwjs.io/v{version}/nwjs{flavorSuffix}-v{version}-{arch}.{ext}",
+    "platforms": {
+      "win": {
+        "version": "0.121.0",
+        "arch": "win-x64",
+        "ext": "zip",
+        "binary": "nw.exe"
+      },
+      "linux": {
+        "version": "0.121.0",
+        "arch": "linux-x64",
+        "ext": "tar.gz",
+        "binary": "nw"
+      },
+      "mac": {
+        "version": "0.121.0",
+        "arch": "osx-arm64",
+        "ext": "zip",
+        "binary": "nwjs.app/Contents/MacOS/nwjs"
+      }
+    }
+  },
+  "links": {
+    "github": "https://github.com/xDarsic/Copirka"
+  },
+  "publish": {
+    "remote": "origin",
+    "branch": "main",
+    "tagPrefix": "v",
+    "commitMessage": "Release {tag}",
+    "tagMessage": "Copirka2 {tag}",
+    "releaseName": "Copirka2 {tag}",
+    "releaseNotes": "./docs/release-locales/RELEASE.EN.md",
+    "artifacts": [
+      "dist/*.zip",
+      "dist/*.exe"
+    ],
+    "buildArgs": [
+      "win"
+    ],
+    "maxCommitSizeMB": 50,
+    "requiredGitignorePatterns": [
+      "node_modules/",
+      "dist/",
+      "build-tmp/",
+      "tmp-readme/",
+      "build.log",
+      "engine/",
+      "_dev_portable_userdata/",
+      "**/copirka_vault/",
+      "*.sqlite",
+      "*.key",
+      "machine.key",
+      "eula_accepted",
+      ".env"
+    ]
+  },
+  "paths": {
+    "srcDir": "./src",
+    "srcPackage": "./src/package.json",
+    "translationsFile": "./src/app/locales/translations.mjs",
+    "engineDir": "./engine",
+    "engineCacheDir": "./engine/.cache",
+    "distDir": "./dist",
+    "installerDir": "./installer",
+    "installerScript": "./installer/setup.iss",
+    "devUserDataDir": "./_dev_portable_userdata",
+    "buildLogFile": "./build.log",
+    "localesDir": "./src/app/locales",
+    "icons": {
+      "win": "./assets/icons/icon.ico",
+      "mac": "./assets/icons/icon.icns",
+      "png": "./assets/icons/icon.png",
+      "wizardBanner": "./assets/icons/wizard_banner.bmp",
+      "wizardSmall": "./assets/icons/wizard_small.bmp"
+    }
+  },
+  "tools": {
+    "innoSetup": "C:\\Program Files\\Inno Setup 7\\ISCC.exe"
+  },
+  "build": {
+    "keepLocales": [
+      "ru.pak",
+      "en-US.pak",
+      "en-GB.pak",
+      "zh-CN.pak",
+      "zh-TW.pak",
+      "es.pak",
+      "es-419.pak",
+      "hi.pak",
+      "ar.pak",
+      "pt-PT.pak",
+      "pt-BR.pak",
+      "de.pak",
+      "fr.pak",
+      "ja.pak"
+    ],
+    "unusedEngineFiles": [
+      "chromedriver.exe",
+      "chromedriver",
+      "nwjc.exe",
+      "nwjc",
+      "payload.exe",
+      "payload",
+      "nacl_irt_x86_64.nexe",
+      "minidump_stackwalk"
+    ],
+    "docLanguages": [
+      "en",
+      "ru",
+      "de",
+      "fr",
+      "es",
+      "pt",
+      "ja"
+    ]
+  },
+  "readme": {
+    "branch": "main",
+    "templates": {
+      "readme": "./readme-template/github.readme-template.md",
+      "release": "./readme-template/github.release-template.md",
+      "portable": "./readme-template/portable-app.readme-template.txt",
+      "translations": "./readme-template/readme.translations.mjs"
+    },
+    "output": {
+      "rootReadme": "./README.md",
+      "readmeLocalesDir": "./docs/readme-locales",
+      "releaseLocalesDir": "./docs/release-locales",
+      "portableTempDir": "./build-tmp/readme"
+    },
+    "banner": {
+      "src": "assets/gitImages/copirka2-banner.png",
+      "alt": "Copirka2 logo"
+    },
+    "languages": [
+      { "code": "en", "label": "English", "root": true },
+      { "code": "ru", "label": "Русский" },
+      { "code": "es", "label": "Español" },
+      { "code": "pt", "label": "Português" },
+      { "code": "de", "label": "Deutsch" },
+      { "code": "fr", "label": "Français" },
+      { "code": "zh", "label": "中文" },
+      { "code": "hi", "label": "हिन्दी" },
+      { "code": "ar", "label": "العربية" },
+      { "code": "ja", "label": "日本語" }
+    ],
+    "screenshots": [
+      { "src": "assets/gitImages/app-signIn.png", "alt": "Sign-in screen", "width": 240 },
+      { "src": "assets/gitImages/app-newProfile.png", "alt": "New profile screen", "width": 240 },
+      { "src": "assets/gitImages/app-list.png", "alt": "Main entry list", "width": 240 },
+      { "src": "assets/gitImages/app-newEntry.png", "alt": "New entry form", "width": 240 }
+    ]
+  }
+}

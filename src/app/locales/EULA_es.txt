@@ -1,0 +1,28 @@
+ACUERDO DE USUARIO Y POLÍTICA DE SEGURIDAD
+Copirka2 versión: {version}
+
+1. DISPOSICIONES GENERALES Y LICENCIA
+Este software (en adelante, la «Aplicación») se distribuye de forma gratuita como software de código abierto bajo la licencia MIT. Al utilizar la Aplicación, usted acepta los términos de este Acuerdo.
+
+2. AUSENCIA DE RECOPILACIÓN DE DATOS Y ACTIVIDAD DE RED
+La Aplicación funciona exclusivamente de forma local en su dispositivo. No recopila, transmite ni almacena en servidores de terceros ningún dato personal, estadística de uso, telemetría ni el contenido de sus bóvedas.
+
+3. MODELO DE CIFRADO Y ALMACENAMIENTO
+• Todos los perfiles se almacenan localmente en bases de datos SQLite aisladas: en el directorio de datos de usuario del sistema (AppData / Application Support / ~/.config) para las versiones instalables, o en el directorio local appdata junto al archivo ejecutable para las versiones portátiles (Portable), siempre que existan permisos de escritura.
+• Los campos confidenciales (nombres de servicios, usuarios, contraseñas y notas) se cifran mediante el algoritmo AES-256-GCM con un vector de inicialización (IV) individual para cada registro.
+• La clave de cifrado se genera exclusivamente en la memoria RAM a partir de su contraseña maestra, una sal (salt) única del perfil y una clave de instalación local (machine.key) mediante la función scrypt.
+• La integración con Windows Hello / DPAPI está disponible únicamente en la versión instalable (Setup) para Windows y vincula la protección de la clave a su cuenta de usuario actual de Windows mediante herramientas del sistema operativo. Esta función no es compatible con las versiones portátiles ni con otros sistemas operativos.
+
+4. RESPONSABILIDAD SOBRE LA CONTRASEÑA MAESTRA Y COPIAS DE SEGURIDAD
+• La contraseña maestra nunca se guarda en texto plano ni de forma reversible.
+• En caso de pérdida de la contraseña maestra, el descifrado de los datos es técnicamente imposible. El Autor de la Aplicación no tiene acceso a sus datos ni puede recuperar una contraseña olvidada.
+• Para proteger contra ataques de fuerza bruta, tras varios intentos fallidos se aplica un bloqueo temporal progresivo del perfil.
+• Al exportar un perfil (.cpk), los datos se vuelven a cifrar únicamente con su contraseña maestra sin vinculación al dispositivo actual para garantizar la portabilidad. Usted asume toda la responsabilidad por el almacenamiento seguro de los archivos exportados.
+
+5. PROTECCIÓN DE LA SESIÓN, PAPELERA Y PORTAPAPELES
+• Los usuarios y contraseñas copiados al portapapeles se eliminan automáticamente tras 15 segundos (si el contenido del portapapeles no ha sido modificado por el usuario).
+• Tras 3 minutos de inactividad, la Aplicación bloquea el acceso a las operaciones confidenciales hasta volver a verificar la identidad, y tras 5 minutos de inactividad total cierra automáticamente la sesión y borra la clave de la memoria RAM.
+• Los registros enviados a la papelera se conservan cifrados durante 2 días, tras lo cual se eliminan permanentemente de la base de datos.
+
+6. LIMITACIÓN DE RESPONSABILIDAD (EXENCIÓN DE GARANTÍAS)
+LA APLICACIÓN SE PROPORCIONA «TAL CUAL» (AS IS), SIN GARANTÍAS DE NINGÚN TIPO, EXPRESAS O IMPLÍCITAS. EL AUTOR NO SERÁ RESPONSABLE DE NINGÚN DAÑO DIRECTO O INDIRECTO, PÉRDIDA DE DATOS, COMPROMISO DE CUENTAS O FALLOS DE HARDWARE DERIVADOS DEL USO O LA IMPOSIBILIDAD DE USO DE LA APLICACIÓN.

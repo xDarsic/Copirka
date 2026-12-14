@@ -1,0 +1,51 @@
+name: Build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build (${{ matrix.platform }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: win
+            runner: windows-latest
+            build-arg: win portable
+            artifact: Copirka2-win-x64
+          - platform: linux
+            runner: ubuntu-latest
+            build-arg: linux
+            artifact: Copirka2-linux-x64
+          - platform: mac
+            runner: macos-latest
+            build-arg: mac
+            artifact: Copirka2-macos-arm64
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      # --ignore-scripts пропускает postinstall, который в CI иначе
+      # скачивает SDK-движок для хоста. Сборке он не нужен: build.js
+      # сам скачает release-движок (flavor: normal) для целевой платформы.
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Build ${{ matrix.platform }}
+        run: node scripts/build.js ${{ matrix.build-arg }} --clean
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: dist/*.zip
+          if-no-files-found: error

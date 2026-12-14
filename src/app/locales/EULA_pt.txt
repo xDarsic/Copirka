@@ -1,0 +1,28 @@
+CONTRATO DE UTILIZADOR E POLÍTICA DE SEGURANÇA
+Copirka2 versão: {version}
+
+1. DISPOSIÇÕES GERAIS E LICENÇA
+Este software (doravante denominado «Aplicação») é distribuído gratuitamente como software de código aberto nos termos da licença MIT. Ao utilizar a Aplicação, aceita os termos deste Contrato.
+
+2. AUSÊNCIA DE RECOLHA DE DADOS E ATIVIDADE DE REDE
+A Aplicação funciona exclusivamente de forma local no seu dispositivo. Não recolhe, transmite nem armazena em servidores de terceiros quaisquer dados pessoais, estatísticas de utilização, telemetria ou o conteúdo dos seus cofres.
+
+3. MODELO DE ENCRIPTAÇÃO E ARMAZENAMENTO
+• Todos os perfis são armazenados localmente em bases de dados SQLite isoladas: no diretório de dados do utilizador do sistema (AppData / Application Support / ~/.config) para versões de instalação, ou no diretório local appdata junto ao ficheiro executável para versões portáteis (Portable), caso existam permissões de escrita.
+• Os campos confidenciais (nomes de serviços, inícios de sessão, palavras-passe e notas) são encriptados com o algoritmo AES-256-GCM utilizando um vetor de inicialização (IV) individual para cada registo.
+• A chave de encriptação é gerada exclusivamente na memória RAM com base na sua palavra-passe mestra, num salt exclusivo do perfil e numa chave de instalação local (machine.key) através da função scrypt.
+• A integração com o Windows Hello / DPAPI está disponível apenas na versão de instalação (Setup) para Windows e associa a proteção da chave à sua conta de utilizador atual do Windows através do sistema operativo. Esta funcionalidade não é suportada em versões portáteis nem noutros sistemas operativos.
+
+4. RESPONSABILIDADE PELA PALAVRA-PASSE MESTRA E CÓPIAS DE SEGURANÇA
+• A palavra-passe mestra nunca é guardada em texto simples nem de forma reversível.
+• Em caso de perda da palavra-passe mestra, a desencriptação dos dados é tecnicamente impossível. O Autor da Aplicação não tem acesso aos seus dados e não pode recuperar uma palavra-passe esquecida.
+• Para proteção contra ataques de força bruta, é aplicado um bloqueio temporário progressivo do perfil após várias tentativas incorretas.
+• Ao exportar um perfil (.cpk), os dados são novamente encriptados exclusivamente com a sua palavra-passe mestra, sem associação ao dispositivo atual, para garantir a portabilidade. Assume total responsabilidade pelo armazenamento seguro dos ficheiros exportados.
+
+5. PROTEÇÃO DA SESSÃO, RECICLAGEM E ÁREA DE TRANSFERÊNCIA
+• Os inícios de sessão e palavras-passe copiados para a área de transferência são eliminados automaticamente após 15 segundos (caso o conteúdo não tenha sido alterado pelo utilizador).
+• Após 3 minutos de inatividade, a Aplicação bloqueia o acesso a operações sensíveis até nova verificação de identidade e, após 5 minutos de inatividade total, encerra automaticamente a sessão e limpa a chave da memória RAM.
+• Os registos movidos para a reciclagem são mantidos encriptados durante 2 dias, sendo depois eliminados permanentemente da base de dados.
+
+6. LIMITAÇÃO DE RESPONSABILIDADE (ISENÇÃO DE GARANTIAS)
+A APLICAÇÃO É FORNECIDA «TAL COMO ESTÁ» (AS IS), SEM GARANTIAS DE QUALQUER TIPO, EXPRESSAS OU IMPLÍCITAS. O AUTOR NÃO SERÁ RESPONSÁVEL POR QUAISQUER DANOS DIRETOS OU INDIRETOS, PERDA DE DADOS, COMPROMETIMENTO DE CONTAS OU FALHAS DE HARDWARE DECORRENTES DA UTILIZAÇÃO OU IMPOSSIBILIDADE DE UTILIZAÇÃO DA APLICAÇÃO.

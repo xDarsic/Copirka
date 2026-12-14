@@ -1,0 +1,28 @@
+CONTRAT D'UTILISATION ET POLITIQUE DE SÉCURITÉ
+Copirka2 version: {version}
+
+1. DISPOSITIONS GÉNÉRALES ET LICENCE
+Le présent logiciel (ci-après l'« Application ») est distribué gratuitement en tant que logiciel open source sous licence MIT. En utilisant l'Application, vous acceptez les conditions du présent Contrat.
+
+2. ABSENCE DE COLLECTE DE DONNÉES ET D'ACTIVITÉ RÉSEAU
+L'Application fonctionne exclusivement en local sur votre appareil. Elle ne collecte, ne transmet ni ne stocke sur des serveurs tiers aucune donnée personnelle, statistique d'utilisation, télémétrie ou contenu de vos coffres-forts.
+
+3. MODÈLE DE CHIFFREMENT ET DE STOCKAGE
+• Tous les profils sont stockés localement dans des bases de données SQLite isolées : dans le répertoire de données utilisateur du système (AppData / Application Support / ~/.config) pour les versions installables, ou dans le répertoire local appdata à côté du fichier exécutable pour les versions portables (Portable), sous réserve des droits d'écriture.
+• Les champs confidentiels (noms de services, identifiants, mots de passe et notes) sont chiffrés selon l'algorithme AES-256-GCM avec un vecteur d'initialisation (IV) unique pour chaque entrée.
+• La clé de chiffrement est générée uniquement en mémoire vive (RAM) à partir de votre mot de passe maître, d'un sel (salt) unique propre au profil et d'une clé d'installation locale (machine.key) via la fonction scrypt.
+• L'intégration de Windows Hello / DPAPI est disponible uniquement dans la version installable (Setup) pour Windows et lie la protection de la clé à votre compte utilisateur Windows actuel via le système d'exploitation. Cette fonctionnalité n'est pas prise en charge dans les versions portables ni sur d'autres systèmes d'exploitation.
+
+4. RESPONSABILITÉ CONCERNANT LE MOT DE PASSE MAÎTRE ET LES SAUVEGARDES
+• Le mot de passe maître n'est jamais enregistré en clair ni sous une forme réversible.
+• En cas de perte du mot de passe maître, le déchiffrement des données est techniquement impossible. L'Auteur de l'Application n'a aucun accès à vos données et ne peut pas récupérer un mot de passe oublié.
+• Afin de protéger contre les attaques par force brute, un verrouillage temporaire progressif du profil s'applique après plusieurs tentatives infructueuses.
+• Lors de l'exportation d'un profil (.cpk), les données sont rechiffrées uniquement avec votre mot de passe maître sans liaison à l'appareil actuel afin d'assurer leur portabilité. Vous assumez l'entière responsabilité du stockage sécurisé des fichiers exportés.
+
+5. PROTECTION DE LA SESSION, DE LA CORBEILLE ET DU PRESSE-PAPIERS
+• Les identifiants et mots de passe copiés dans le presse-papiers sont automatiquement effacés après 15 secondes (sauf si le contenu du presse-papiers a été modifié par l'utilisateur).
+• Après 3 minutes d'inactivité, l'Application verrouille l'accès aux opérations sensibles jusqu'à une nouvelle vérification d'identité, et après 5 minutes d'inactivité totale, elle ferme automatiquement la session et efface la clé de la mémoire RAM.
+• Les entrées déplacées dans la corbeille sont conservées sous forme chiffrée pendant 2 jours, puis définitivement effacées de la base de données.
+
+6. LIMITATION DE RESPONSABILITÉ (EXCLUSION DE GARANTIE)
+L'APPLICATION EST FOURNIE « EN L'ÉTAT » (AS IS), SANS GARANTIE D'AUCUNE SORTE, EXPRESSE OU IMPLICITE. L'AUTEUR NE SAURAIT ÊTRE TENU RESPONSABLE DE TOUT DOMMAGE DIRECT OU INDIRECT, PERTE DE DONNÉES, COMPROMISSION DE COMPTES OU DÉFAILLANCE MATÉRIELLE RÉSULTANT DE L'UTILISATION OU DE L'IMPOSSIBILITÉ D'UTILISER L'APPLICATION.

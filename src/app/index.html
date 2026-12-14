@@ -1,0 +1,300 @@
+<!--
+ * -------------------------------------------------------------
+ *  Project: Copirka2
+ *  License: MIT (Open Source)
+ *  Created by: xDarsic
+ *  AI-assisted: Gemini 4 Hydrogen; Alice AI
+ *  Year: 2026
+ *  Description: Offline password manager with AES-256-GCM encryption,
+ *               multi-profile support, Windows Hello integration,
+ *               and automatic clipboard clearing.
+ * -------------------------------------------------------------
+-->
+
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="author" content="xDarsic">
+  <title>Copirka2</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+
+<body>
+
+  <header class="titlebar">
+    <div class="titlebar__drag-area">
+      <span class="titlebar__title">Copirka2</span>
+    </div>
+    <div class="titlebar__controls">
+      <div class="dropdown" style="height: 100%;">
+        <button id="btn-lang" class="titlebar__btn titlebar__btn--lang" data-dropdown-toggle="true"
+          data-i18n-title="lang_switch_title">RU ▾</button>
+        <div id="menu-lang" class="dropdown__menu" style="min-width: 120px;"></div>
+      </div>
+      <button id="btn-minimize" class="titlebar__btn" data-i18n-title="win_minimize">—</button>
+      <button id="btn-close" class="titlebar__btn titlebar__btn--close" data-i18n-title="win_close">✕</button>
+    </div>
+  </header>
+
+  <main class="app-content">
+
+    <section id="welcome">
+      <div class="section-header">
+        <h1 class="section-title" data-i18n="welcome_title">Вход в профиль</h1>
+        <div style="display: flex; gap: 6px;">
+          <button id="btn-import-profile" class="sub-btn" data-i18n="btn_import">Импорт</button>
+          <div class="dropdown">
+            <button class="sub-btn sub-btn--icon" data-dropdown-toggle="true">⋮</button>
+            <div class="dropdown__menu">
+              <button class="dropdown__item" data-action="open-about" data-i18n="menu_about">О приложении</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <form id="form-login" class="form-stack">
+        <div class="input-group">
+          <label class="input-label" data-i18n="label_select_profile">Профиль</label>
+          <div id="profile-pills" class="profile-pills"></div>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label" data-i18n="label_master_pass">Мастер-пароль</label>
+          <div class="password-field">
+            <input id="input-login-pass" type="password" class="input" data-i18n-placeholder="ph_master_pass" required>
+            <button type="button" class="password-field__toggle" data-toggle-pass="input-login-pass">👁</button>
+          </div>
+        </div>
+
+        <p id="login-status-msg" class="login-status"></p>
+
+        <button type="submit" id="btn-login-submit" class="btn btn--primary btn--full"
+          data-i18n="btn_unlock">Разблокировать</button>
+        <button type="button" id="btn-win-hello" class="btn btn--secondary btn--full" style="display: none;"
+          data-i18n="btn_win_hello">Войти через Windows Hello</button>
+      </form>
+
+      <div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px;">
+        <button id="btn-go-new-profile" class="btn btn--secondary btn--full" data-i18n="btn_create_profile">+ Новый
+          профиль</button>
+        <button id="btn-forget-delete-profile" class="sub-btn"
+          style="display: none; width: 100%; border-color: rgba(239, 68, 68, 0.3); color: #fca5a5;"
+          data-i18n="btn_delete_forgotten">Забыли пароль? Удалить профиль</button>
+        <button id="btn-open-terms" class="sub-btn" style="width: 100%; border: none; background: transparent;"
+          data-i18n="link_terms">Соглашение и политика безопасности</button>
+      </div>
+    </section>
+
+    <section id="new-profile">
+      <div class="section-header">
+        <h2 class="section-title" data-i18n="new_profile_title">Новый профиль</h2>
+        <button type="button" id="btn-new-profile-back" class="sub-btn" data-nav="welcome"
+          data-i18n="btn_back">Назад</button>
+      </div>
+
+      <form id="form-new-profile" class="form-stack">
+        <div class="input-group">
+          <label class="input-label" data-i18n="label_profile_name">Название профиля</label>
+          <input id="input-new-profile-name" type="text" class="input" data-i18n-placeholder="ph_profile_name" required>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label" data-i18n="label_master_pass">Мастер-пароль</label>
+          <div class="password-field">
+            <input id="input-new-profile-pass" type="password" class="input" data-i18n-placeholder="ph_master_pass"
+              required>
+            <button type="button" class="password-field__toggle" data-toggle-pass="input-new-profile-pass">👁</button>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label" data-i18n="label_repeat_pass">Повторите пароль</label>
+          <div class="password-field">
+            <input id="input-new-profile-pass2" type="password" class="input" data-i18n-placeholder="ph_repeat_pass"
+              required>
+            <button type="button" class="password-field__toggle" data-toggle-pass="input-new-profile-pass2">👁</button>
+          </div>
+        </div>
+
+        <label id="dpapi-option-row" class="checkbox-row" style="display: none;">
+          <input id="check-use-dpapi" type="checkbox">
+          <span data-i18n="label_use_dpapi">Использовать Windows Hello для входа</span>
+        </label>
+
+        <button type="submit" class="btn btn--primary btn--full" data-i18n="btn_save_profile">Создать профиль</button>
+        <button type="button" id="btn-import-profile-new" class="link-btn" data-i18n="link_import_profile">Уже есть
+          резервная копия? Импортировать профиль</button>
+      </form>
+    </section>
+
+    <section id="vault">
+      <div class="section-header">
+        <h2 id="vault-profile-title" class="section-title">Профиль</h2>
+        <div style="display: flex; gap: 6px;">
+          <button id="btn-logout" class="sub-btn" data-i18n="btn_logout">Выйти</button>
+          <div class="dropdown">
+            <button id="btn-vault-menu" class="sub-btn sub-btn--icon">⋮</button>
+            <div id="menu-vault" class="dropdown__menu">
+              <button id="act-open-trash" class="dropdown__item" data-i18n="menu_trash">Корзина</button>
+              <button id="act-export-profile" class="dropdown__item" data-i18n="menu_export">Экспорт профиля</button>
+              <button id="act-change-pass" class="dropdown__item" data-i18n="menu_change_pass">Сменить пароль</button>
+              <button id="act-delete-profile" class="dropdown__item dropdown__item--danger"
+                data-i18n="menu_delete_profile">Удалить профиль</button>
+              <button class="dropdown__item" data-action="open-about" data-i18n="menu_about">О приложении</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 8px;">
+        <div class="search-field">
+          <input id="input-search" type="text" class="input" data-i18n-placeholder="ph_search">
+          <button type="button" id="btn-clear-search" class="search-field__clear" title="Очистить">✕</button>
+        </div>
+        <button id="btn-add-entry" class="btn btn--primary" style="flex-shrink: 0;">+</button>
+      </div>
+
+      <div id="vault-list" class="vault-list"></div>
+    </section>
+
+    <section id="entry-form">
+      <div class="section-header">
+        <h2 id="entry-form-title" class="section-title" data-i18n="entry_add_title">Новая запись</h2>
+        <button type="button" class="sub-btn" data-nav="vault" data-i18n="btn_back">Назад</button>
+      </div>
+
+      <form id="form-entry" class="form-stack">
+        <div class="input-group">
+          <label class="input-label" data-i18n="label_service">Сервис / Название</label>
+          <input id="input-entry-service" type="text" class="input" data-i18n-placeholder="ph_service" required>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label" data-i18n="label_login">Логин</label>
+          <input id="input-entry-login" type="text" class="input" data-i18n-placeholder="ph_login" required>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label" data-i18n="label_password">Пароль</label>
+          <div class="password-field">
+            <input id="input-entry-pass" type="password" class="input" data-i18n-placeholder="ph_password" required>
+            <button type="button" class="password-field__toggle" data-toggle-pass="input-entry-pass">👁</button>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label" data-i18n="label_note">Заметка (необязательно)</label>
+          <textarea id="input-entry-note" class="textarea" data-i18n-placeholder="ph_note"></textarea>
+        </div>
+
+        <button type="submit" class="btn btn--primary btn--full" data-i18n="btn_save">Сохранить</button>
+      </form>
+    </section>
+
+    <section id="change-password">
+      <div class="section-header">
+        <h2 class="section-title" data-i18n="change_pass_title">Смена пароля</h2>
+        <button type="button" class="sub-btn" data-nav="vault" data-i18n="btn_back">Назад</button>
+      </div>
+
+      <form id="form-change-pass" class="form-stack">
+        <div class="input-group">
+          <label class="input-label" data-i18n="label_old_pass">Текущий пароль</label>
+          <div class="password-field">
+            <input id="input-old-pass" type="password" class="input" required>
+            <button type="button" class="password-field__toggle" data-toggle-pass="input-old-pass">👁</button>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label" data-i18n="label_new_pass">Новый пароль</label>
+          <div class="password-field">
+            <input id="input-new-pass" type="password" class="input" required>
+            <button type="button" class="password-field__toggle" data-toggle-pass="input-new-pass">👁</button>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label" data-i18n="label_repeat_pass">Повторите новый пароль</label>
+          <div class="password-field">
+            <input id="input-new-pass2" type="password" class="input" required>
+            <button type="button" class="password-field__toggle" data-toggle-pass="input-new-pass2">👁</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn--primary btn--full" data-i18n="btn_save">Сохранить</button>
+      </form>
+    </section>
+
+    <section id="trash">
+      <div class="section-header">
+        <h2 class="section-title" data-i18n="trash_title">Корзина</h2>
+        <button type="button" class="sub-btn" data-nav="vault" data-i18n="btn_back">Назад</button>
+      </div>
+      <p class="text-muted" data-i18n="trash_hint">Удалённые записи хранятся 2 дня, после чего стираются навсегда.</p>
+      <div id="trash-list" class="vault-list"></div>
+    </section>
+
+  </main>
+
+  <div id="modal-verify" class="modal-overlay">
+    <div class="modal-box">
+      <h3 id="modal-verify-title" class="section-title" data-i18n="verify_title">Подтвердите пароль</h3>
+      <p id="modal-verify-desc" class="text-muted" data-i18n="verify_desc">Время сессии истекло. Введите мастер-пароль
+        для продолжения.</p>
+
+      <div id="modal-import-name-group" class="input-group" style="display: none;">
+        <label class="input-label" data-i18n="label_import_new_name">Имя профиля занято. Введите другое:</label>
+        <input id="input-modal-profile-name" type="text" class="input" data-i18n-placeholder="ph_profile_name">
+      </div>
+
+      <div class="password-field">
+        <input id="input-verify-pass" type="password" class="input" data-i18n-placeholder="ph_master_pass">
+        <button type="button" class="password-field__toggle" data-toggle-pass="input-verify-pass">👁</button>
+      </div>
+
+      <label id="modal-import-dpapi-row" class="checkbox-row" style="display: none;">
+        <input id="check-modal-dpapi" type="checkbox">
+        <span data-i18n="label_use_dpapi">Использовать Windows Hello для входа</span>
+      </label>
+
+      <div class="btn-row">
+        <button type="button" id="btn-verify-cancel" class="btn btn--secondary" data-i18n="btn_cancel">Отмена</button>
+        <button type="button" id="btn-verify-ok" class="btn btn--primary" data-i18n="btn_confirm">Подтвердить</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <footer class="app-footer">
+    <span class="app-footer__version">Copirka2</span>
+    <span class="app-footer__sep">•</span>
+    <span><a href="https://github.com/xDarsic/" rel="noreferrer" title="github автора xDarsic"
+        style="color: #64748b;">xDarsic</a></span>
+    <span class="app-footer__sep">•</span>
+    <span id="year" class="app-footer__copy">© 2026</span>
+  </footer>
+  <script>
+    const months = {
+      jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5,
+      jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11
+    };
+
+    function parseDate(str) {
+      const match = str.match(/^(\d{1,2})\s+([A-Za-z]{3})\.?\s+(\d{4})$/);
+      return new Date(+match[3], months[match[2].toLowerCase()], +match[1]);
+    }
+
+    const nowYear = new Date().getFullYear();
+    const versionYear = new Date(parseDate(nw.App.manifest?.version_date)).getFullYear();
+    const year = document.getElementById('year');
+    if (nowYear > versionYear) { year.textContent = Number(year.textContent()) + 1 }
+  </script>
+
+</body>
+
+</html>

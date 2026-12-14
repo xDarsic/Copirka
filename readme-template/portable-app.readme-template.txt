@@ -1,0 +1,57 @@
+========================================================================
+
+{app_name} - {edition} ({os} {arch})
+Version: {version} - Release date: {version_date}
+Author: {author} GitHub: {github}
+License: MIT (Open Source)
+Stack: NW.js {nwVersion}
+
+========================================================================
+
+{app_name} {github_description}
+
+{audit_section}
+
+========================================================================
+
+Thank you for downloading {app_name}!
+This is a portable version — no installation is required.
+
+This portable build is provided in English only.
+For release notes in other languages, open the release page on GitHub
+and pick your language in the selector at the top:
+{github}/releases/tag/v{version}
+
+------------------------------------------------------------------------
+1. HOW TO RUN
+------------------------------------------------------------------------
+{usage_release_win_portable_steps}
+
+{win_smartscreen_attention_note}
+
+------------------------------------------------------------------------
+2. PORTABLE MODE & DATA STORAGE
+------------------------------------------------------------------------
+• All profiles are stored locally in isolated SQLite databases inside a local `appdata` directory next to the executable (provided write permissions are available).
+• Sensitive fields (service names, logins, passwords, and notes) are encrypted using AES-256-GCM with a unique initialization vector (IV) for each entry.
+• The encryption key is derived exclusively in RAM from your master password, a unique profile salt, and a local installation key (`machine.key`) using the scrypt function.
+• Windows Hello / DPAPI integration is not supported in the Portable version (these OS-level key-binding features are exclusive to the Windows Installer edition).
+
+------------------------------------------------------------------------
+3. RESPONSIBILITY FOR MASTER PASSWORD AND BACKUPS
+------------------------------------------------------------------------
+• The master password is never stored in plain text or any reversible form.
+• If the master password is lost, data decryption is technically impossible. The Author of the Application has no access to your data and cannot recover a forgotten password.
+• To protect against brute-force attacks, progressive temporary profile lockout is applied after multiple failed password attempts.
+• When exporting a profile (.cpk), data is re-encrypted solely with your master password without device binding to ensure portability. You bear full responsibility for the secure storage of exported files.
+
+------------------------------------------------------------------------
+4. LIMITATION OF LIABILITY (DISCLAIMER OF WARRANTIES)
+------------------------------------------------------------------------
+THE APPLICATION IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND.
+THE AUTHOR IS NOT LIABLE FOR ANY DIRECT OR INDIRECT DAMAGES, DATA LOSS, COMPROMISE OF ACCOUNTING RECORDS, OR EQUIPMENT FAILURES ARISING FROM THE USE OR INABILITY TO USE THE APPLICATION.
+
+========================================================================
+
+Found a bug or have a feature request? Report it on GitHub Issues:
+{github_issues}

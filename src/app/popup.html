@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Copirka2</title>
+  <link rel="stylesheet" href="./style.css">
+  <style>
+    .popup-body {
+      flex-grow: 1;
+      min-height: 0;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow: hidden;
+    }
+
+    .popup-text {
+      flex-grow: 1;
+      min-height: 0;
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      padding: 12px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text-main);
+      overflow-y: auto;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .popup-text--error {
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="titlebar">
+    <div class="titlebar__drag-area">
+      <span id="popup-title" class="titlebar__title">Copirka2</span>
+    </div>
+    <div class="titlebar__controls">
+      <button id="popup-close-x" class="titlebar__btn titlebar__btn--close">✕</button>
+    </div>
+  </header>
+
+  <main class="popup-body">
+    <div id="popup-content" class="popup-text selectable"></div>
+
+    <div class="btn-row">
+      <button id="popup-btn-link" class="btn btn--primary" style="display: none;"></button>
+      <button id="popup-btn-copy" class="btn btn--primary" style="display: none;">Скопировать</button>
+      <button id="popup-btn-close" class="btn btn--secondary">Закрыть</button>
+    </div>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const win = nw.Window.get();
+    const data = window.__popupData || {};
+
+    const titleEl = document.getElementById('popup-title');
+    const contentEl = document.getElementById('popup-content');
+    const btnCopy = document.getElementById('popup-btn-copy');
+    const btnClose = document.getElementById('popup-btn-close');
+    const btnCloseX = document.getElementById('popup-close-x');
+
+    titleEl.textContent = data.title || 'Copirka2';
+    contentEl.textContent = data.text || '';
+
+    if (data.type === 'error') {
+      contentEl.classList.add('popup-text--error');
+    }
+
+    if (data.copyLabel) {
+      btnCopy.textContent = data.copyLabel;
+      btnCopy.style.display = 'inline-flex';
+      btnCopy.addEventListener('click', () => {
+        nw.Clipboard.get().set(data.text || '', 'text');
+        const toast = document.getElementById('toast');
+        toast.textContent = data.copiedToast || 'Скопировано';
+        toast.classList.add('is-visible');
+        setTimeout(() => toast.classList.remove('is-visible'), 1500);
+      });
+    }
+
+    const btnLink = document.getElementById('popup-btn-link');
+    if (data.linkUrl && data.linkLabel) {
+      btnLink.textContent = data.linkLabel;
+      btnLink.style.display = 'inline-flex';
+      btnLink.addEventListener('click', () => {
+        nw.Shell.openExternal(data.linkUrl);
+      });
+    }
+
+    if (data.closeLabel) {
+      btnClose.textContent = data.closeLabel;
+    }
+
+    btnClose.addEventListener('click', () => win.close());
+    btnCloseX.addEventListener('click', () => win.close());
+  </script>
+
+</body>
+</html>

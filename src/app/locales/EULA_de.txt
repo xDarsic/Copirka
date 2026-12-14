@@ -1,0 +1,28 @@
+NUTZUNGSVEREINBARUNG UND SICHERHEITSRICHTLINIE
+Copirka2 Version: {version}
+
+1. ALLGEMEINE BESTIMMUNGEN UND LIZENZ
+Diese Software (nachfolgend „Anwendung“) wird kostenlos als Open-Source-Software unter den Bedingungen der MIT-Lizenz bereitgestellt. Durch die Nutzung der Anwendung erklären Sie sich mit den Bedingungen dieser Vereinbarung einverstanden.
+
+2. KEINE DATENERHEBUNG UND NETZWERKAKTIVITÄT
+Die Anwendung arbeitet ausschließlich lokal auf Ihrem Gerät. Sie erhebt, überträgt oder speichert keinerlei personenbezogene Daten, Nutzungsstatistiken, Telemetrie oder Inhalte Ihrer Tresore auf Servern Dritter.
+
+3. VERSCHLÜSSELUNGS- UND SPEICHERMODELL
+• Alle Profile werden lokal in isolierten SQLite-Datenbanken gespeichert: im System-Benutzerdatenverzeichnis (AppData / Application Support / ~/.config) bei Installationsversionen oder im lokalen Verzeichnis appdata neben der ausführbaren Datei bei portablen (Portable) Versionen (sofern Schreibrechte vorhanden sind).
+• Vertrauliche Felder (Dienstnamen, Benutzernamen, Passwörter und Notizen) werden mit dem Algorithmus AES-256-GCM und einem individuellen Initialisierungsvektor (IV) für jeden Eintrag verschlüsselt.
+• Der Verschlüsselungsschlüssel wird ausschließlich im Arbeitsspeicher (RAM) aus Ihrem Master-Passwort, einem eindeutigen Profil-Salt und einem lokalen Installationsschlüssel (machine.key) mittels der Funktion scrypt abgeleitet.
+• Die Integration von Windows Hello / DPAPI ist nur in der Windows-Installationsversion (Setup) verfügbar und bindet den Schlüsselschutz über Betriebssystemfunktionen an Ihr aktuelles Windows-Benutzerkonto. In portablen Versionen und auf anderen Betriebssystemen wird diese Funktion nicht unterstützt.
+
+4. VERANTWORTUNG FÜR MASTER-PASSWORT UND SICHERUNGSKOPIEN
+• Das Master-Passwort wird niemals im Klartext oder in umkehrbarer Form gespeichert.
+• Bei Verlust des Master-Passworts ist eine Entschlüsselung der Daten technisch unmöglich. Der Autor der Anwendung hat keinen Zugriff auf Ihre Daten und kann ein vergessenes Passwort nicht wiederherstellen.
+• Zum Schutz vor Brute-Force-Angriffen erfolgt nach mehreren Fehlversuchen eine progressive temporäre Sperrung des Profils.
+• Beim Exportieren eines Profils (.cpk) werden die Daten zur Gewährleistung der Portabilität ausschließlich mit Ihrem Master-Passwort ohne Bindung an das aktuelle Gerät neu verschlüsselt. Sie tragen die volle Verantwortung für die sichere Aufbewahrung exportierter Dateien.
+
+5. SCHUTZ VON SITZUNG, PAPIERKORB UND ZWISCHENABLAGE
+• In die Zwischenablage kopierte Benutzernamen und Passwörter werden nach 15 Sekunden automatisch gelöscht (sofern der Inhalt der Zwischenablage nicht vom Benutzer geändert wurde).
+• Nach 3 Minuten Inaktivität sperrt die Anwendung den Zugriff auf vertrauliche Vorgänge bis zur erneuten Identitätsbestätigung; nach 5 Minuten völliger Inaktivität beendet sie die Sitzung automatisch und löscht den Schlüssel aus dem RAM.
+• In den Papierkorb verschobene Einträge werden 2 Tage lang verschlüsselt aufbewahrt und danach unwiderruflich aus der Datenbank gelöscht.
+
+6. HAFTUNGSBESCHRÄNKUNG (GEWÄHRLEISTUNGSAUSSCHLUSS)
+DIE ANWENDUNG WIRD OHNE MÄNGELGEWÄHR („AS IS“) UND OHNE AUSDRÜCKLICHE ODER STILLSCHWEIGENDE GARANTIEN JEGLICHER ART BEREITGESTELLT. DER AUTOR HAFTET NICHT FÜR DIREKTE ODER INDIREKTE SCHÄDEN, DATENVERLUST, KOMPROMITTIERUNG VON KONTEN ODER HARDWAREAUSFÄLLE, DIE AUS DER NUTZUNG ODER NICHTNUTZBARKEIT DER ANWENDUNG ENTSTEHEN.

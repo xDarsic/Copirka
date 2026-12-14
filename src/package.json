@@ -1,0 +1,24 @@
+{
+  "name": "copirka2",
+  "version": "2.1.0",
+  "version_date": "14 Dec. 2026",
+  "description": "Offline password manager with AES-256-GCM encryption, multi-profile support, biometric authentication via Windows Hello integration (Windows Installer only), and automatic clipboard clearing.",
+  "author": "xDarsic",
+  "license": "MIT",
+  "main": "app/index.html",
+  "chromium-args": "--mixed-context",
+  "window": {
+    "title": "Copirka2",
+    "icon": "app/icons/icon.png",
+    "width": 370,
+    "height": 620,
+    "min_width": 370,
+    "min_height": 620,
+    "max_width": 450,
+    "max_height": 750,
+    "resizable": true,
+    "position": "center",
+    "toolbar": false,
+    "frame": false
+  }
+}

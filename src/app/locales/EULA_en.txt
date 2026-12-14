@@ -1,0 +1,29 @@
+USER AGREEMENT AND SECURITY POLICY
+Copirka2 version: {version}
+
+1. GENERAL PROVISIONS AND LICENSE
+This software (hereinafter referred to as the "Application") is distributed free of charge as open-source software under the MIT License. By using the Application, you agree to the terms of this Agreement.
+
+2. NO DATA COLLECTION OR NETWORK ACTIVITY
+The Application operates exclusively offline on your device. It does not collect, transmit, or store any personal data, usage statistics, telemetry, or vault contents on third-party servers.
+
+3. ENCRYPTION AND STORAGE MODEL
+• All profiles are stored locally in isolated SQLite databases: in the system user data directory (AppData / Application Support / ~/.config) for installer versions, or in a local appdata directory next to the executable for Portable versions (if write permissions are available).
+• Sensitive fields (service names, logins, passwords, and notes) are encrypted using AES-256-GCM with a unique initialization vector (IV) for each entry.
+• The encryption key is derived exclusively in RAM from your master password, a unique profile salt, and a local installation key (machine.key) using the scrypt function.
+• Windows Hello / DPAPI integration is available only in the Windows installer (Setup) version and binds key protection to your current Windows user account via OS facilities. This feature is not supported in Portable versions or on other operating systems.
+
+4. RESPONSIBILITY FOR MASTER PASSWORD AND BACKUPS
+• The master password is never stored in plain text or any reversible form.
+• If the master password is lost, data decryption is technically impossible. The Author of the Application has no access to your data and cannot recover a forgotten password.
+• To protect against brute-force attacks, progressive temporary profile lockout is applied after multiple failed password attempts.
+• When exporting a profile (.cpk), data is re-encrypted solely with your master password without device binding to ensure portability. You bear full responsibility for the secure storage of exported files.
+
+5. SESSION, TRASH, AND CLIPBOARD PROTECTION
+• Logins and passwords copied to the clipboard are automatically cleared after 15 seconds (unless the clipboard content has been modified by the user).
+• After 3 minutes of inactivity, the Application locks access to sensitive operations until identity re-verification, and after 5 minutes of complete inactivity, it automatically ends the session and wipes the key from RAM.
+• Entries moved to the Trash are stored in encrypted form for 2 days, after which they are permanently erased from the database.
+
+6. LIMITATION OF LIABILITY (DISCLAIMER OF WARRANTIES)
+THE APPLICATION IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND.
+THE AUTHOR IS NOT LIABLE FOR ANY DIRECT OR INDIRECT DAMAGES, DATA LOSS, COMPROMISE OF ACCOUNTING RECORDS, OR EQUIPMENT FAILURES ARISING FROM THE USE OR INABILITY TO USE THE APPLICATION.
