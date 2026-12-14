@@ -1,6 +1,6 @@
 {
   "name": "copirka2",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "version_date": "14 Dec. 2026",
   "description": "Offline password manager with AES-256-GCM encryption, multi-profile support, biometric authentication via Windows Hello integration (Windows Installer only), and automatic clipboard clearing.",
   "author": "xDarsic",
