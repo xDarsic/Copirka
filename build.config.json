@@ -128,35 +128,86 @@
       "readme": "./readme-template/github.readme-template.md",
       "release": "./readme-template/github.release-template.md",
       "portable": "./readme-template/portable-app.readme-template.txt",
+      "linuxPortable": "./readme-template/linux_portable.txt",
+      "linuxFull": "./readme-template/linux_full.txt",
       "translations": "./readme-template/readme.translations.mjs"
     },
     "output": {
       "rootReadme": "./README.md",
       "readmeLocalesDir": "./docs/readme-locales",
       "releaseLocalesDir": "./docs/release-locales",
-      "portableTempDir": "./build-tmp/readme"
+      "portableTempDir": "./build-tmp/readme",
+      "linuxPortableTempDir": "./build-tmp/readme-linux-portable",
+      "linuxFullTempDir": "./build-tmp/readme-linux-full"
     },
     "banner": {
       "src": "assets/gitImages/copirka2-banner.png",
       "alt": "Copirka2 logo"
     },
     "languages": [
-      { "code": "en", "label": "English", "root": true },
-      { "code": "ru", "label": "Русский" },
-      { "code": "es", "label": "Español" },
-      { "code": "pt", "label": "Português" },
-      { "code": "de", "label": "Deutsch" },
-      { "code": "fr", "label": "Français" },
-      { "code": "zh", "label": "中文" },
-      { "code": "hi", "label": "हिन्दी" },
-      { "code": "ar", "label": "العربية" },
-      { "code": "ja", "label": "日本語" }
+      {
+        "code": "en",
+        "label": "English",
+        "root": true
+      },
+      {
+        "code": "ru",
+        "label": "Русский"
+      },
+      {
+        "code": "es",
+        "label": "Español"
+      },
+      {
+        "code": "pt",
+        "label": "Português"
+      },
+      {
+        "code": "de",
+        "label": "Deutsch"
+      },
+      {
+        "code": "fr",
+        "label": "Français"
+      },
+      {
+        "code": "zh",
+        "label": "中文"
+      },
+      {
+        "code": "hi",
+        "label": "हिन्दी"
+      },
+      {
+        "code": "ar",
+        "label": "العربية"
+      },
+      {
+        "code": "ja",
+        "label": "日本語"
+      }
     ],
     "screenshots": [
-      { "src": "assets/gitImages/app-signIn.png", "alt": "Sign-in screen", "width": 240 },
-      { "src": "assets/gitImages/app-newProfile.png", "alt": "New profile screen", "width": 240 },
-      { "src": "assets/gitImages/app-list.png", "alt": "Main entry list", "width": 240 },
-      { "src": "assets/gitImages/app-newEntry.png", "alt": "New entry form", "width": 240 }
+      {
+        "src": "assets/gitImages/app-signIn.png",
+        "alt": "Sign-in screen",
+        "width": 240
+      },
+      {
+        "src": "assets/gitImages/app-newProfile.png",
+        "alt": "New profile screen",
+        "width": 240
+      },
+      {
+        "src": "assets/gitImages/app-list.png",
+        "alt": "Main entry list",
+        "width": 240
+      },
+      {
+        "src": "assets/gitImages/app-newEntry.png",
+        "alt": "New entry form",
+        "width": 240
+      }
     ]
   }
 }

@@ -1,0 +1,31 @@
+Copirka2 {version} — Linux (Portable edition)
+
+WHAT IS THIS
+  Copirka2 is an offline password manager. This Portable edition requires
+  no installation: everything lives inside this folder, and your data is
+  stored next to the program, not somewhere in the system.
+
+RUN
+  1. Unpack the archive anywhere you like (a writable location).
+  2. Start the app:  sh Copirka2.sh
+     (or make it executable once: chmod +x Copirka2.sh)
+  Use the launcher script, not the bare "Copirka2" binary — the script
+  guarantees the correct working directory when started from a file manager.
+
+WHERE YOUR DATA LIVES
+  ./appdata/          — next to the executable, moves with the folder.
+  Keep this folder writable. On a read-only medium the app falls back to
+  ~/.config/Copirka2 — and will say so in the log.
+
+UPDATE
+  Unpack the new version into a new folder, then move your ./appdata/
+  into it. Never mix old and new engine files.
+
+UNINSTALL
+  Delete the folder. Nothing is left in the system outside it — unless the
+  read-only fallback happened (see above): then also remove ~/.config/Copirka2.
+
+Project: {github}
+Issues: {github_issues}
+License: MIT
+Stack: NW.js {nwVersion}

@@ -89,13 +89,21 @@ const readme = readmeCfg ? {
         readme: resolveFromRoot(readmeCfg.templates.readme),
         release: resolveFromRoot(readmeCfg.templates.release),
         portable: resolveFromRoot(readmeCfg.templates.portable),
+        linuxPortable: readmeCfg.templates.linuxPortable
+            ? resolveFromRoot(readmeCfg.templates.linuxPortable) : null,
+        linuxFull: readmeCfg.templates.linuxFull
+            ? resolveFromRoot(readmeCfg.templates.linuxFull) : null,
         translations: resolveFromRoot(readmeCfg.templates.translations)
     },
     output: {
         rootReadme: resolveFromRoot(readmeCfg.output.rootReadme),
         readmeLocalesDir: resolveFromRoot(readmeCfg.output.readmeLocalesDir),
         releaseLocalesDir: resolveFromRoot(readmeCfg.output.releaseLocalesDir),
-        portableTempDir: resolveFromRoot(readmeCfg.output.portableTempDir)
+        portableTempDir: resolveFromRoot(readmeCfg.output.portableTempDir),
+        linuxPortableTempDir: readmeCfg.output.linuxPortableTempDir
+            ? resolveFromRoot(readmeCfg.output.linuxPortableTempDir) : null,
+        linuxFullTempDir: readmeCfg.output.linuxFullTempDir
+            ? resolveFromRoot(readmeCfg.output.linuxFullTempDir) : null
     },
     banner: readmeCfg.banner || null,
     languages: readmeCfg.languages || [],

@@ -1,0 +1,34 @@
+Copirka2 {version} — Linux (Full edition)
+
+INSTALL
+  sh install.sh           — system-wide (requires sudo)
+  sh install.sh --user    — current user only, no sudo required
+The script copies the app, registers the menu entry, the icon and the
+command-line shortcut, and restores executable permissions on all binaries
+(archives often lose them on download).
+
+RUN
+  From the applications menu of your desktop environment, or run
+  "Copirka2" from a terminal. If the menu entry doesn't appear — log out
+  and back in, or run it from a terminal once.
+
+WHERE YOUR DATA LIVES
+  ~/.config/Copirka2     — your vaults (profiles).
+  ~/.cache/Copirka2      — engine cache, safe to delete while closed.
+
+UNINSTALL
+  sudo sh /opt/Copirka2/uninstall.sh        — for a system-wide install
+  sh uninstall.sh --user                    — for a --user install
+The script removes the app, the menu entry and the icon. You will be asked
+whether to delete your vault data (~/.config/Copirka2) — this is permanent,
+the script does not do it silently.
+
+TROUBLESHOOTING
+  If the app fails to start, run the binary from a terminal and read the
+  output. The most common cause on fresh systems is a missing shared
+  library — install it via your package manager as the terminal suggests.
+
+Project: {github}
+Issues: {github_issues}
+License: MIT
+Stack: NW.js {nwVersion}

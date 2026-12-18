@@ -19,12 +19,11 @@ Usage:
 Targets:
   all                   Build all platforms (Windows Portable + Setup, Linux, macOS)
   win                   Build Windows targets (both Portable and Setup unless variant specified)
-  linux                 Build Linux x64 Portable archive
+  linux                 Build Linux x64 targets (both Portable and Full unless variant specified)
   mac                   Build macOS ARM64 Portable .app archive
 
-Variants (for "win" target):
-  portable              Build Windows Portable .zip only
-  setup                 Build Windows Inno Setup .exe only
+Variants (for "win" / "linux" target):
+  portable / setup / full
 
 Options:
       --clean           Wipe dist/ directory before building
@@ -50,6 +49,135 @@ const keepLocales = new Set(config.build.keepLocales);
 const unusedEngineFiles = config.build.unusedEngineFiles;
 const author = basePkg.author || 'xDarsic';
 const issuesUrl = 'https://github.com/xDarsic/Copirka/';
+const dataDirName = basePkg.name || 'copirka2';
+
+// === LINUX FULL EDITION SCRIPTS ===
+// Shipped inside the "full" archive next to the app folder. Paths are shared
+// between install.sh and uninstall.sh so that a removal touches exactly what
+// the install created. Both support a system-wide (root) and a --user install.
+
+const LINUX_INSTALL_SH = `#!/usr/bin/env bash
+set -euo pipefail
+
+APP="${appName}"
+
+MODE="system"
+for arg in "$@"; do
+  case "$arg" in
+    --user) MODE="user" ;;
+  esac
+done
+
+if [ "$MODE" = "user" ]; then
+  BIN_DIR="$HOME/.local/bin"
+  DESKTOP_DIR="$HOME/.local/share/applications"
+  ICON_DIR="$HOME/.local/share/icons/hicolor/256x256/apps"
+  INSTALL_DIR="$HOME/.local/opt/$APP"
+else
+  BIN_DIR="/usr/local/bin"
+  DESKTOP_DIR="/usr/share/applications"
+  ICON_DIR="/usr/share/icons/hicolor/256x256/apps"
+  INSTALL_DIR="/opt/$APP"
+  if [ "$(id -u)" -ne 0 ]; then
+    echo "System-wide install requires root. Re-run with sudo, or use --user." >&2
+    exit 1
+  fi
+fi
+
+SRC_DIR="$(cd "$(dirname "$0")" && pwd)/$APP"
+if [ ! -d "$SRC_DIR" ]; then
+  echo "Application folder not found: $SRC_DIR" >&2
+  exit 1
+fi
+
+echo "Installing $APP to $INSTALL_DIR ..."
+mkdir -p "$INSTALL_DIR" "$BIN_DIR" "$DESKTOP_DIR" "$ICON_DIR"
+cp -a "$SRC_DIR/." "$INSTALL_DIR/"
+
+# Archives often lose executable permissions on download — restore them.
+chmod +x "$INSTALL_DIR/$APP"
+if [ -f "$INSTALL_DIR/chrome_crashpad_handler" ]; then
+  chmod +x "$INSTALL_DIR/chrome_crashpad_handler"
+fi
+
+# Command-line shortcut
+ln -sf "$INSTALL_DIR/$APP" "$BIN_DIR/$APP"
+
+# Application menu entry + icon
+if [ -f "$INSTALL_DIR/icon.png" ]; then
+  cp -f "$INSTALL_DIR/icon.png" "$ICON_DIR/$APP.png"
+fi
+cat > "$DESKTOP_DIR/$APP.desktop" <<EOF
+[Desktop Entry]
+Name=$APP
+Exec=$INSTALL_DIR/$APP --no-sandbox %U
+Icon=$APP
+Type=Application
+Categories=Utility;Security;
+Terminal=false
+EOF
+chmod +x "$DESKTOP_DIR/$APP.desktop"
+
+echo "Installed. Launch '$APP' from the applications menu or a terminal."
+`;
+
+const LINUX_UNINSTALL_SH = `#!/usr/bin/env bash
+set -uo pipefail
+
+APP="${appName}"
+
+# Default mode is "auto": a --user install is detected by its folder and
+# removed without sudo; otherwise fall back to a system-wide removal.
+MODE="auto"
+for arg in "$@"; do
+  case "$arg" in
+    --user) MODE="user" ;;
+    --system) MODE="system" ;;
+  esac
+done
+
+USER_INSTALL_DIR="$HOME/.local/opt/$APP"
+if [ "$MODE" = "auto" ]; then
+  if [ -d "$USER_INSTALL_DIR" ]; then
+    MODE="user"
+  else
+    MODE="system"
+  fi
+fi
+
+if [ "$MODE" = "user" ]; then
+  BIN_DIR="$HOME/.local/bin"
+  DESKTOP_DIR="$HOME/.local/share/applications"
+  ICON_DIR="$HOME/.local/share/icons/hicolor/256x256/apps"
+  INSTALL_DIR="$USER_INSTALL_DIR"
+else
+  BIN_DIR="/usr/local/bin"
+  DESKTOP_DIR="/usr/share/applications"
+  ICON_DIR="/usr/share/icons/hicolor/256x256/apps"
+  INSTALL_DIR="/opt/$APP"
+  if [ "$(id -u)" -ne 0 ]; then
+    echo "System-wide uninstall requires root. Re-run with sudo, or use --user." >&2
+    exit 1
+  fi
+fi
+
+rm -f "$BIN_DIR/$APP"
+rm -f "$DESKTOP_DIR/$APP.desktop"
+rm -f "$ICON_DIR/$APP.png"
+rm -rf "$INSTALL_DIR"
+
+printf "Remove user data (~/.config/%s)? [y/N] " "${dataDirName}"
+read -r ans
+case "$ans" in
+  [yY]*)
+    rm -rf "$HOME/.config/${dataDirName}" "$HOME/.cache/${dataDirName}"
+    echo "User data removed."
+    ;;
+  *) echo "User data kept." ;;
+esac
+
+echo "Uninstalled."
+`;
 
 function log(text) {
   const stamp = new Date().toLocaleString('en-GB', {
@@ -144,8 +272,8 @@ function createZipArchive(sourceFolder, targetZip, executableRelPaths = [], root
         } else if (entry.isDirectory()) {
           walk(fullPath, relPath);
         } else {
-          const relForExec = relBase
-            ? relPath.slice(relBase.indexOf('/') + 1)
+          const relForExec = rootName
+            ? relPath.slice(rootName.length + 1)
             : relPath;
           const isExec = execSet.has(relForExec) || relPath.includes('/MacOS/');
           archive.file(fullPath, {
@@ -237,6 +365,26 @@ async function generateInstallerDocs(tempDocsDir) {
   }
 }
 
+async function prepareLinuxBuild(targetDir, isPortable) {
+  const spec = await ensureEngine({ platform: 'linux', flavor: 'normal' });
+
+  if (fs.existsSync(targetDir)) fs.rmSync(targetDir, { recursive: true, force: true });
+  copyDir(spec.installDir, targetDir);
+  pruneEngine(targetDir);
+
+  const oldBin = path.join(targetDir, 'nw');
+  if (fs.existsSync(oldBin)) fs.renameSync(oldBin, path.join(targetDir, appName));
+
+  copyDir(paths.srcDir, targetDir);
+  writeAppManifest(targetDir, isPortable);
+
+  if (fs.existsSync(paths.icons.png)) {
+    fs.copyFileSync(paths.icons.png, path.join(targetDir, 'icon.png'));
+  } else {
+    log(`⚠️ Linux PNG icon not found at ${paths.icons.png}`);
+  }
+}
+
 function generatePortableReadmes() {
   const script = path.join(__dirname, 'readme_gen.js');
   log('📄 Generating portable README docs...');
@@ -256,6 +404,26 @@ function attachPortableReadmes(stage) {
   }
   fs.copyFileSync(canonical, path.join(stage, 'README.txt'));
   log('   ↳ Bundled README.txt (English).');
+}
+
+function generateLinuxReadmes(variant) {
+  const script = path.join(__dirname, 'readme_gen.js');
+  log(`📄 Generating Linux ${variant} README docs...`);
+  execFileSync(process.execPath, [script, `linux-${variant}`], { stdio: 'inherit' });
+}
+
+function attachLinuxReadmes(stage, variant) {
+  const tempDir = variant === 'portable'
+    ? readme.output.linuxPortableTempDir
+    : readme.output.linuxFullTempDir;
+  const canonical = path.join(tempDir, 'README.txt');
+
+  if (!fs.existsSync(canonical)) {
+    log(`⚠️ Linux README not found at ${canonical} — skipping bundled docs.`);
+    return;
+  }
+  fs.copyFileSync(canonical, path.join(stage, 'README.txt'));
+  log(`   ↳ Bundled README.txt (English, Linux ${variant}).`);
 }
 
 // === BUILD TASKS ===
@@ -322,47 +490,70 @@ async function winSetup() {
 }
 
 async function linuxPortable() {
-  log('🐧 [linux] Building Linux x64 Portable...');
-  const spec = await ensureEngine({ platform: 'linux', flavor: 'normal' });
+  const LINUX_LAUNCHER_SH = `#!/bin/sh
+DIR="$(cd "$(dirname "$0")" && pwd)"
+exec "$DIR/${appName}" --no-sandbox "$@"
+`;
+
+  log('🐧 [linux-portable] Building Linux x64 Portable...');
   const stageName = `${appName}-${version}-linux-x64-portable`;
   const stage = path.join(paths.distDir, stageName);
 
   if (fs.existsSync(stage)) fs.rmSync(stage, { recursive: true, force: true });
-  copyDir(spec.installDir, stage);
-  pruneEngine(stage);
+  fs.mkdirSync(stage, { recursive: true });
+  await prepareLinuxBuild(stage, true);
 
-  const oldBin = path.join(stage, 'nw');
-  if (fs.existsSync(oldBin)) fs.renameSync(oldBin, path.join(stage, appName));
+  // Маркер портативного режима: данные хранятся рядом с бинарём
+  fs.mkdirSync(path.join(stage, 'appdata'), { recursive: true });
+  fs.writeFileSync(path.join(stage, 'appdata', '.keep'), '');
 
-  copyDir(paths.srcDir, stage);
-  writeAppManifest(stage, true);
+  fs.writeFileSync(path.join(stage, `${appName}.sh`), LINUX_LAUNCHER_SH);
 
-  // Add PNG icon and .desktop launcher entry for Linux desktop environments
-  if (fs.existsSync(paths.icons.png)) {
-    fs.copyFileSync(paths.icons.png, path.join(stage, 'icon.png'));
-  }
-
-  const desktopEntry = [
-    '[Desktop Entry]',
-    'Type=Application',
-    `Name=${appName}`,
-    `Comment=${basePkg.description || 'Offline password manager'}`,
-    `Exec=${appName} --no-sandbox`,
-    'Icon=icon.png',
-    'Terminal=false',
-    'Categories=Utility;Security;',
-    ''
-  ].join('\n');
-  fs.writeFileSync(path.join(stage, `${appName}.desktop`), desktopEntry, 'utf8');
+  generateLinuxReadmes('portable');
+  attachLinuxReadmes(stage, 'portable');
 
   await createZipArchive(
     stage,
     `${stage}.zip`,
-    [appName, 'chrome_crashpad_handler'],
+    [appName, 'chrome_crashpad_handler', `${appName}.sh`],
     appName
   );
   fs.rmSync(stage, { recursive: true, force: true });
-  log(`✅ [linux] Done: ${stageName}.zip`);
+  log(`✅ [linux-portable] Done: ${stageName}.zip`);
+}
+
+async function linuxFull() {
+  log('🐧 [linux-full] Building Linux x64 Full (installable archive)...');
+  const rootName = `${appName}-${version}-linux-x64-full`;
+  const stage = path.join(paths.distDir, `_stage_${rootName}`);
+  const stageRoot = path.join(stage, rootName);
+
+  if (fs.existsSync(stage)) fs.rmSync(stage, { recursive: true, force: true });
+  fs.mkdirSync(stageRoot, { recursive: true });
+
+  const appDir = path.join(stageRoot, appName);
+  await prepareLinuxBuild(appDir, false);
+
+  fs.writeFileSync(path.join(stageRoot, 'install.sh'), LINUX_INSTALL_SH);
+  fs.writeFileSync(path.join(stageRoot, 'uninstall.sh'), LINUX_UNINSTALL_SH);
+
+  generateLinuxReadmes('full');
+  attachLinuxReadmes(stageRoot, 'full');
+
+  // Пути к исполняемым — относительно корня архива (после фикса из шага 0)
+  await createZipArchive(
+    stage,
+    path.join(paths.distDir, `${rootName}.zip`),
+    [
+      `${appName}/${appName}`,
+      `${appName}/chrome_crashpad_handler`,
+      'install.sh',
+      'uninstall.sh'
+    ],
+    rootName
+  );
+  fs.rmSync(stage, { recursive: true, force: true });
+  log(`✅ [linux-full] Done: ${rootName}.zip`);
 }
 
 async function macPortable() {
@@ -431,7 +622,7 @@ async function macPortable() {
   log(`✅ [mac] Done: ${stageName}.zip`);
 }
 
-const TASKS = { winPortable, winSetup, linuxPortable, macPortable };
+const TASKS = { winPortable, winSetup, linuxPortable, linuxFull, macPortable };
 let allowBrokenMac = false;
 
 // === CLI & INTERACTIVE MENU ===
@@ -443,24 +634,28 @@ async function promptBuildSelection() {
 
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
   console.log(`\n📦 Copirka2 Build System (v${version})`);
-  console.log('  [1] Windows — All (Portable + Setup) [default]');
+  console.log('  [1] Windows — All (Portable + Setup)');
   console.log('  [2] Windows — Portable (.zip)');
   console.log('  [3] Windows — Setup Installer (.exe)');
-  console.log('  [4] Linux x64 — Portable (.zip)');
-  console.log('  [5] macOS ARM64 — Portable (.zip)');
-  console.log('  [6] Build ALL platforms\n');
+  console.log('  [4] Linux x64 — All (Portable + Full)');
+  console.log('  [5] Linux x64 — Portable (.zip)');
+  console.log('  [6] Linux x64 — Full (.zip)');
+  console.log('  [7] macOS ARM64 — Portable (.zip)');
+  console.log('  [8] Build ALL platforms\n');
 
   try {
-    const answer = (await rl.question('Select build target [1-6] (Enter = 1): ')).trim() || '1';
+    const answer = (await rl.question('Select build target [1-8] (Enter = 1): ')).trim() || '1';
     rl.close();
 
     switch (answer) {
       case '1': return { target: 'win', variant: 'all', tasks: ['winPortable', 'winSetup'] };
       case '2': return { target: 'win', variant: 'portable', tasks: ['winPortable'] };
       case '3': return { target: 'win', variant: 'setup', tasks: ['winSetup'] };
-      case '4': return { target: 'linux', variant: null, tasks: ['linuxPortable'] };
-      case '5': return { target: 'mac', variant: null, tasks: ['macPortable'] };
-      case '6': return { target: 'all', variant: null, tasks: Object.keys(TASKS) };
+      case '4': return { target: 'linux', variant: 'all', tasks: ['linuxPortable', 'linuxFull'] };
+      case '5': return { target: 'linux', variant: 'portable', tasks: ['linuxPortable'] };
+      case '6': return { target: 'linux', variant: 'full', tasks: ['linuxFull'] };
+      case '7': return { target: 'mac', variant: null, tasks: ['macPortable'] };
+      case '8': return { target: 'all', variant: null, tasks: Object.keys(TASKS) };
       default:
         throw new Error(`Invalid selection "${answer}".`);
     }
@@ -473,7 +668,11 @@ async function promptBuildSelection() {
 function resolveTasks(target, variant) {
   switch (target) {
     case 'all': return Object.keys(TASKS);
-    case 'linux': return ['linuxPortable'];
+    case 'linux':
+  if (variant === 'portable') return ['linuxPortable'];
+  if (variant === 'full') return ['linuxFull'];
+  if (!variant || variant === 'all') return ['linuxPortable', 'linuxFull'];
+  return null;
     case 'mac': return ['macPortable'];
     case 'win':
       if (variant === 'portable') return ['winPortable'];
