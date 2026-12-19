@@ -24,6 +24,8 @@ class SessionManager {
 
     this.tokenExpiresAt = 0;
     this.idleTimer = null;
+    this.idlePaused = false;
+    this.idleResumeTimer = null;
     this.tokenWatchTimer = null;
     this.clipboardTimer = null;
     this.lastCopiedSecret = null;
@@ -46,9 +48,44 @@ class SessionManager {
     this.tokenExpiresAt = Date.now() + this.TOKEN_TTL_MS;
 
     clearTimeout(this.idleTimer);
+    this.idleTimer = null;
+
+    // While the idle timer is paused (modal / native dialog on screen) we keep
+    // refreshing the token but do not arm the auto-logout countdown.
+    if (this.idlePaused) return;
+
     this.idleTimer = setTimeout(() => {
       if (this.onAutoLogout) this.onAutoLogout();
     }, this.IDLE_LOGOUT_MS);
+  }
+
+  /**
+   * Stop the idle auto-logout countdown. Used while a blocking UI is on screen
+   * (password modal, native file dialog) so the user is not thrown back to the
+   * welcome screen mid-action.
+   *
+   * @param {number} [maxPauseMs=0] Safety cap: auto-resume after this many ms
+   *   even if resumeIdle() was never called (e.g. a cancelled native dialog
+   *   whose "change" event never fires). 0 = no cap.
+   */
+  pauseIdle(maxPauseMs = 0) {
+    this.idlePaused = true;
+    clearTimeout(this.idleTimer);
+    this.idleTimer = null;
+    clearTimeout(this.idleResumeTimer);
+    this.idleResumeTimer = null;
+
+    if (maxPauseMs > 0) {
+      this.idleResumeTimer = setTimeout(() => this.resumeIdle(), maxPauseMs);
+    }
+  }
+
+  resumeIdle() {
+    clearTimeout(this.idleResumeTimer);
+    this.idleResumeTimer = null;
+    if (!this.idlePaused) return;
+    this.idlePaused = false;
+    this.touch();
   }
 
   startWatchers() {
@@ -62,6 +99,10 @@ class SessionManager {
 
   endSession() {
     clearTimeout(this.idleTimer);
+    this.idleTimer = null;
+    clearTimeout(this.idleResumeTimer);
+    this.idleResumeTimer = null;
+    this.idlePaused = false;
     clearInterval(this.tokenWatchTimer);
 
     if (this.activeKey) {
@@ -283,6 +324,18 @@ class SessionManager {
     if (fs.existsSync(targetPath)) {
       fs.unlinkSync(targetPath);
     }
+  }
+
+  async continueAfterImport(importResult) {
+    if (!importResult || !importResult.key) return false;
+
+    this.startSession(importResult.id, importResult.name, importResult.key, importResult.useDpapi);
+
+    if (importResult.useDpapi && this.isDpapiAvailable()) {
+      await this.saveDpapiSecret(importResult.id, importResult.password);
+    }
+
+    return true;
   }
 }
 

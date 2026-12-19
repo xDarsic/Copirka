@@ -514,8 +514,8 @@ class VaultStorage {
             for (const item of plainEntries) {
                 this.addEntry(id, localKey, item);
             }
-            this.crypto.wipeKey(localKey);
-            return { id, password: masterPassword };
+            return { id, key: localKey, name: finalName, useDpapi };
+            
         } finally {
             this.crypto.wipeKey(exportKey);
         }

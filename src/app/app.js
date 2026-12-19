@@ -16,6 +16,11 @@ class App {
     this.storage = new VaultStorage(this.crypto);
     this.session = new SessionManager(this.crypto, this.storage, this.ui, this.i18n);
 
+    // Pause the idle auto-logout while a blocking verification modal is open,
+    // so the user is not thrown to the welcome screen mid-action (e.g. export).
+    this.ui.onModalOpen = () => this.session.pauseIdle();
+    this.ui.onModalClose = () => this.session.resumeIdle();
+
     this.selectedProfile = null;
     this.editingEntryId = null;
     this.cachedEntries = [];
@@ -285,16 +290,17 @@ class App {
 
         if (!modalRes || !modalRes.password) return;
 
-        const { id, password } = this.storage.importProfile(filePath, modalRes.password, {
+        const imported = this.storage.importProfile(filePath, modalRes.password, {
           customName: isNameTaken ? modalRes.customName : profileName,
           useDpapi: modalRes.useDpapi
         });
 
         if (modalRes.useDpapi) {
-          await this.session.saveDpapiSecret(id, password);
+          await this.session.saveDpapiSecret(imported.id, imported.password);
         }
 
-        this.refreshProfilesList(id);
+        this.refreshProfilesList(imported.id);
+        this.enterVault(imported.id, imported.name, imported.key, imported.useDpapi);
         this.ui.showToast(this.i18n.t('toast_profile_imported'));
       } catch (err) {
         this.popups.openError(`${this.i18n.t('err_import_prefix')}: ${this.session.storageError(err)}`);
@@ -407,11 +413,23 @@ class App {
     });
 
     document.getElementById('act-export-profile').addEventListener('click', async () => {
+      if (!this.session.activeProfileId) return;
+
+      // Export re-derives the export key from the master password, so the
+      // plaintext password must be requested (ensureAuthorized is not enough).
+      // The modal keeps the idle timer paused via ui.onModalOpen/onModalClose.
       const pass = await this.ui.askPassword('verify_export');
       if (!pass) return;
 
+      // A session could have expired while the modal was open.
+      if (!this.session.activeProfileId) {
+        this.ui.showToast(this.i18n.t('toast_auto_logout'), 3000);
+        return;
+      }
+      this.session.touch();
+
       const safeName = this.session.activeProfileName.replace(/[^a-zA-Zа-яА-Я0-9_-]/g, '_') || 'profile';
-      this.pickFile({ saveAs: `${safeName}.cpk`, accept: '.cpk' }, (targetPath) => {
+      this.pickFile({ saveAs: `${safeName}.cpk`, accept: '.cpk', pauseIdleWhileOpen: true }, (targetPath) => {
         try {
           this.storage.exportProfile(this.session.activeProfileId, pass, targetPath);
           this.session.touch();
@@ -556,13 +574,21 @@ class App {
     });
   }
 
-  pickFile({ saveAs = null, accept = '' }, callback) {
+  pickFile({ saveAs = null, accept = '', pauseIdleWhileOpen = false }, callback) {
     const input = document.createElement('input');
     input.type = 'file';
     if (accept) input.accept = accept;
     if (saveAs) input.setAttribute('nwsaveas', saveAs);
 
+    // The native dialog can stay on screen longer than the idle timeout. Pause
+    // the idle logout while it is open (with a safety cap, because a cancelled
+    // dialog never fires "change") and resume once a file is chosen.
+    if (pauseIdleWhileOpen) {
+      this.session.pauseIdle(this.session.IDLE_LOGOUT_MS * 2);
+    }
+
     input.addEventListener('change', () => {
+      if (pauseIdleWhileOpen) this.session.resumeIdle();
       const file = input.files && input.files.item(0);
       if (file && file.path) {
         callback(file.path);

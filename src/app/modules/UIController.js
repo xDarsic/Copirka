@@ -2,6 +2,10 @@ class UIController {
   constructor(i18n) {
     this.i18n = i18n;
     this.toastTimer = null;
+    // Optional hooks fired when the verification modal opens/closes. Used by
+    // the app to pause the idle auto-logout while a blocking modal is shown.
+    this.onModalOpen = null;
+    this.onModalClose = null;
     this.initNavigation();
     this.initDropdowns();
     this.initPasswordToggles();
@@ -135,7 +139,10 @@ class UIController {
         input.focus();
       }
 
+      if (this.onModalOpen) this.onModalOpen();
+
       const cleanup = (result) => {
+        if (this.onModalClose) this.onModalClose();
         modal.classList.remove('is-open');
         nameGroup.style.display = 'none';
         dpapiRow.style.display = 'none';
