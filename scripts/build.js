@@ -55,6 +55,65 @@ const dataDirName = basePkg.name || 'copirka2';
 // Shipped inside the "full" archive next to the app folder. Paths are shared
 // between install.sh and uninstall.sh so that a removal touches exactly what
 // the install created. Both support a system-wide (root) and a --user install.
+//
+// The portable edition ships a separate "install-shortcut.sh" (defined below):
+// it only creates a per-user menu entry and never touches the system.
+
+// === LINUX PORTABLE SHORTCUT SCRIPT ===
+// Lets a portable user add a menu/desktop shortcut without installing anything.
+// The icon is referenced by its absolute path, so it shows up even when the
+// icon-theme cache is stale; caches are refreshed when the helpers are present.
+const LINUX_PORTABLE_SHORTCUT_SH = `#!/usr/bin/env bash
+set -euo pipefail
+
+APP="${appName}"
+DIR="$(cd "$(dirname "$0")" && pwd)"
+
+BIN_DIR="$HOME/.local/bin"
+DESKTOP_DIR="$HOME/.local/share/applications"
+ICON_DIR="$HOME/.local/share/icons/hicolor/256x256/apps"
+ICON_THEME="$HOME/.local/share/icons/hicolor"
+
+mkdir -p "$BIN_DIR" "$DESKTOP_DIR" "$ICON_DIR"
+
+# Launcher on PATH + restore executable permissions (archives lose them).
+ln -sf "$DIR/$APP.sh" "$BIN_DIR/$APP"
+chmod +x "$DIR/$APP" "$DIR/$APP.sh" 2>/dev/null || true
+if [ -f "$DIR/chrome_crashpad_handler" ]; then
+  chmod +x "$DIR/chrome_crashpad_handler" 2>/dev/null || true
+fi
+
+if [ -f "$DIR/icon.png" ]; then
+  cp -f "$DIR/icon.png" "$ICON_DIR/$APP.png"
+fi
+
+cat > "$DESKTOP_DIR/$APP.desktop" <<EOF
+[Desktop Entry]
+Type=Application
+Name=$APP
+GenericName=Password Manager
+Comment=Offline password manager (portable)
+Exec=$DIR/$APP.sh
+Icon=$DIR/icon.png
+Terminal=false
+Categories=Utility;Security;
+StartupWMClass=$APP
+EOF
+chmod +x "$DESKTOP_DIR/$APP.desktop"
+
+# Refresh desktop/icon caches so the entry and its icon appear immediately.
+if command -v update-desktop-database >/dev/null 2>&1; then
+  update-desktop-database "$DESKTOP_DIR" >/dev/null 2>&1 || true
+fi
+if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+  gtk-update-icon-cache -f -t "$ICON_THEME" >/dev/null 2>&1 || true
+fi
+
+echo "Shortcut installed. '$APP' should now appear in the applications menu."
+echo "To remove it later, delete:"
+echo "  $DESKTOP_DIR/$APP.desktop"
+echo "  $BIN_DIR/$APP"
+`;
 
 const LINUX_INSTALL_SH = `#!/usr/bin/env bash
 set -euo pipefail
@@ -72,11 +131,13 @@ if [ "$MODE" = "user" ]; then
   BIN_DIR="$HOME/.local/bin"
   DESKTOP_DIR="$HOME/.local/share/applications"
   ICON_DIR="$HOME/.local/share/icons/hicolor/256x256/apps"
+  ICON_THEME="$HOME/.local/share/icons/hicolor"
   INSTALL_DIR="$HOME/.local/opt/$APP"
 else
   BIN_DIR="/usr/local/bin"
   DESKTOP_DIR="/usr/share/applications"
   ICON_DIR="/usr/share/icons/hicolor/256x256/apps"
+  ICON_THEME="/usr/share/icons/hicolor"
   INSTALL_DIR="/opt/$APP"
   if [ "$(id -u)" -ne 0 ]; then
     echo "System-wide install requires root. Re-run with sudo, or use --user." >&2
@@ -103,20 +164,36 @@ fi
 # Command-line shortcut
 ln -sf "$INSTALL_DIR/$APP" "$BIN_DIR/$APP"
 
-# Application menu entry + icon
+# Application menu entry + icon.
+# The icon is referenced by its absolute installed path so it is found even
+# when the icon-theme cache is stale; a copy is also dropped into hicolor for
+# tools that look icons up by name.
+ICON_VALUE="$APP"
 if [ -f "$INSTALL_DIR/icon.png" ]; then
   cp -f "$INSTALL_DIR/icon.png" "$ICON_DIR/$APP.png"
+  ICON_VALUE="$INSTALL_DIR/icon.png"
 fi
 cat > "$DESKTOP_DIR/$APP.desktop" <<EOF
 [Desktop Entry]
-Name=$APP
-Exec=$INSTALL_DIR/$APP --no-sandbox %U
-Icon=$APP
 Type=Application
-Categories=Utility;Security;
+Name=$APP
+GenericName=Password Manager
+Comment=Offline password manager
+Exec=$INSTALL_DIR/$APP --no-sandbox
+Icon=$ICON_VALUE
 Terminal=false
+Categories=Utility;Security;
+StartupWMClass=$APP
 EOF
 chmod +x "$DESKTOP_DIR/$APP.desktop"
+
+# Refresh desktop/icon caches so the entry and its icon appear immediately.
+if command -v update-desktop-database >/dev/null 2>&1; then
+  update-desktop-database "$DESKTOP_DIR" >/dev/null 2>&1 || true
+fi
+if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+  gtk-update-icon-cache -f -t "$ICON_THEME" >/dev/null 2>&1 || true
+fi
 
 echo "Installed. Launch '$APP' from the applications menu or a terminal."
 `;
@@ -149,11 +226,13 @@ if [ "$MODE" = "user" ]; then
   BIN_DIR="$HOME/.local/bin"
   DESKTOP_DIR="$HOME/.local/share/applications"
   ICON_DIR="$HOME/.local/share/icons/hicolor/256x256/apps"
+  ICON_THEME="$HOME/.local/share/icons/hicolor"
   INSTALL_DIR="$USER_INSTALL_DIR"
 else
   BIN_DIR="/usr/local/bin"
   DESKTOP_DIR="/usr/share/applications"
   ICON_DIR="/usr/share/icons/hicolor/256x256/apps"
+  ICON_THEME="/usr/share/icons/hicolor"
   INSTALL_DIR="/opt/$APP"
   if [ "$(id -u)" -ne 0 ]; then
     echo "System-wide uninstall requires root. Re-run with sudo, or use --user." >&2
@@ -175,6 +254,14 @@ case "$ans" in
     ;;
   *) echo "User data kept." ;;
 esac
+
+# Refresh desktop/icon caches so the removed entry disappears immediately.
+if command -v update-desktop-database >/dev/null 2>&1; then
+  update-desktop-database "$DESKTOP_DIR" >/dev/null 2>&1 || true
+fi
+if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+  gtk-update-icon-cache -f -t "$ICON_THEME" >/dev/null 2>&1 || true
+fi
 
 echo "Uninstalled."
 `;
@@ -426,6 +513,22 @@ function attachLinuxReadmes(stage, variant) {
   log(`   ↳ Bundled README.txt (English, Linux ${variant}).`);
 }
 
+function generateMacosReadmes() {
+  const script = path.join(__dirname, 'readme_gen.js');
+  log('📄 Generating macOS README docs...');
+  execFileSync(process.execPath, [script, 'macos-portable'], { stdio: 'inherit' });
+}
+
+function attachMacosReadmes(stage) {
+  const canonical = path.join(readme.output.macosPortableTempDir, 'README.txt');
+  if (!fs.existsSync(canonical)) {
+    log(`⚠️ macOS README not found at ${canonical} — skipping bundled docs.`);
+    return;
+  }
+  fs.copyFileSync(canonical, path.join(stage, 'README.txt'));
+  log('   ↳ Bundled README.txt (English, macOS portable).');
+}
+
 // === BUILD TASKS ===
 
 async function winPortable() {
@@ -508,6 +611,8 @@ exec "$DIR/${appName}" --no-sandbox "$@"
   fs.writeFileSync(path.join(stage, 'appdata', '.keep'), '');
 
   fs.writeFileSync(path.join(stage, `${appName}.sh`), LINUX_LAUNCHER_SH);
+  // Optional per-user menu shortcut (no installation required).
+  fs.writeFileSync(path.join(stage, 'install-shortcut.sh'), LINUX_PORTABLE_SHORTCUT_SH);
 
   generateLinuxReadmes('portable');
   attachLinuxReadmes(stage, 'portable');
@@ -515,7 +620,7 @@ exec "$DIR/${appName}" --no-sandbox "$@"
   await createZipArchive(
     stage,
     `${stage}.zip`,
-    [appName, 'chrome_crashpad_handler', `${appName}.sh`],
+    [appName, 'chrome_crashpad_handler', `${appName}.sh`, 'install-shortcut.sh'],
     appName
   );
   fs.rmSync(stage, { recursive: true, force: true });
@@ -616,6 +721,12 @@ async function macPortable() {
   const appNwDir = path.join(resourcesDir, 'app.nw');
   copyDir(paths.srcDir, appNwDir);
   writeAppManifest(appNwDir, true);
+
+  // Ship an English README.txt next to the .app (macOS portable had none before).
+  if (readme) {
+    generateMacosReadmes();
+    attachMacosReadmes(stage);
+  }
 
   await createZipArchive(stage, `${stage}.zip`, [`${appName}.app/Contents/MacOS/${appName}`]);
   fs.rmSync(stage, { recursive: true, force: true });

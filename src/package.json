@@ -6,7 +6,7 @@
   "author": "xDarsic",
   "license": "MIT",
   "main": "app/index.html",
-  "chromium-args": "--mixed-context",
+  "chromium-args": "--mixed-context --class=Copirka2",
   "window": {
     "title": "Copirka2",
     "icon": "app/icons/icon.png",

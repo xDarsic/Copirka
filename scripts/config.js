@@ -93,6 +93,8 @@ const readme = readmeCfg ? {
             ? resolveFromRoot(readmeCfg.templates.linuxPortable) : null,
         linuxFull: readmeCfg.templates.linuxFull
             ? resolveFromRoot(readmeCfg.templates.linuxFull) : null,
+        macosPortable: readmeCfg.templates.macosPortable
+            ? resolveFromRoot(readmeCfg.templates.macosPortable) : null,
         translations: resolveFromRoot(readmeCfg.templates.translations)
     },
     output: {
@@ -103,7 +105,9 @@ const readme = readmeCfg ? {
         linuxPortableTempDir: readmeCfg.output.linuxPortableTempDir
             ? resolveFromRoot(readmeCfg.output.linuxPortableTempDir) : null,
         linuxFullTempDir: readmeCfg.output.linuxFullTempDir
-            ? resolveFromRoot(readmeCfg.output.linuxFullTempDir) : null
+            ? resolveFromRoot(readmeCfg.output.linuxFullTempDir) : null,
+        macosPortableTempDir: readmeCfg.output.macosPortableTempDir
+            ? resolveFromRoot(readmeCfg.output.macosPortableTempDir) : null
     },
     banner: readmeCfg.banner || null,
     languages: readmeCfg.languages || [],

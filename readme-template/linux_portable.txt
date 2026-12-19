@@ -5,12 +5,41 @@ WHAT IS THIS
   no installation: everything lives inside this folder, and your data is
   stored next to the program, not somewhere in the system.
 
-RUN
+QUICK START (copy-paste)
+  # 1. Go to the folder you extracted
+  cd /path/to/Copirka2
+
+  # 2. Restore executable permissions (archives often lose them on download)
+  chmod +x Copirka2 Copirka2.sh chrome_crashpad_handler
+
+  # 3. Start the app
+  ./Copirka2.sh
+
+RUN (short version)
   1. Unpack the archive anywhere you like (a writable location).
   2. Start the app:  sh Copirka2.sh
      (or make it executable once: chmod +x Copirka2.sh)
   Use the launcher script, not the bare "Copirka2" binary — the script
   guarantees the correct working directory when started from a file manager.
+
+CHMOD CHEATSHEET
+  chmod +x Copirka2                    # the main binary
+  chmod +x Copirka2.sh                 # the launcher script
+  chmod +x chrome_crashpad_handler     # crash handler (if present)
+  chmod +x install-shortcut.sh         # optional menu-shortcut helper
+  # Verify the result:
+  ls -l Copirka2 Copirka2.sh
+  # If you still see "Permission denied", you forgot the chmod above.
+
+ADD A MENU / DESKTOP SHORTCUT (optional)
+  Portable builds are not "installed", so no menu entry is created
+  automatically. To add one for the current user only (no root required):
+
+    sh install-shortcut.sh
+
+  This creates ~/.local/share/applications/Copirka2.desktop, an icon and a
+  "Copirka2" command in ~/.local/bin. It does NOT touch the system.
+  To remove it later, delete those two files (the script prints the paths).
 
 WHERE YOUR DATA LIVES
   ./appdata/          — next to the executable, moves with the folder.
@@ -24,6 +53,17 @@ UPDATE
 UNINSTALL
   Delete the folder. Nothing is left in the system outside it — unless the
   read-only fallback happened (see above): then also remove ~/.config/Copirka2.
+  If you used install-shortcut.sh, also delete:
+    ~/.local/share/applications/Copirka2.desktop
+    ~/.local/bin/Copirka2
+
+TROUBLESHOOTING
+  * "Permission denied" when starting — run the chmod commands above.
+  * The app does not start — run it from a terminal and read the output.
+    The most common cause on fresh systems is a missing shared library;
+    install it via your package manager as the terminal suggests.
+  * No icon in the applications menu — this is expected for a portable build;
+    run install-shortcut.sh (see above) to add a shortcut with its icon.
 
 Project: {github}
 Issues: {github_issues}

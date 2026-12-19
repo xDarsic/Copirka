@@ -1,0 +1,34 @@
+Copirka2 {version} — macOS (Portable edition, ARM64)
+
+WHAT IS THIS
+  Copirka2 is an offline password manager. This Portable edition requires
+  no installation: everything lives inside this folder, and your data is
+  stored next to the program, not somewhere in the system.
+
+RUN
+  1. Unpack the archive anywhere you like (a writable location).
+  2. Open Copirka2.app (double-click it in Finder).
+  On first launch macOS Gatekeeper may block an unsigned app. If it does:
+    • Right-click (or Control-click) the app → "Open" → "Open" again, OR
+    • Run once from Terminal:
+        xattr -dr com.apple.quarantine Copirka2.app
+  Afterwards a normal double-click works.
+
+WHERE YOUR DATA LIVES
+  appdata/            — next to the app, moves with the folder.
+  Keep this folder writable. On a read-only medium the app falls back to
+  ~/Library/Application Support/Copirka2 — and will say so in the log.
+
+UPDATE
+  Unpack the new version into a new folder, then move your appdata/
+  into it. Never mix old and new engine files.
+
+UNINSTALL
+  Delete the folder. Nothing is left in the system outside it — unless the
+  read-only fallback happened (see above): then also remove
+  ~/Library/Application Support/Copirka2.
+
+Project: {github}
+Issues: {github_issues}
+License: MIT
+Stack: NW.js {nwVersion}

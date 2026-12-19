@@ -7,6 +7,16 @@ The script copies the app, registers the menu entry, the icon and the
 command-line shortcut, and restores executable permissions on all binaries
 (archives often lose them on download).
 
+CHMOD CHEATSHEET
+  If you prefer to install by hand, or something goes wrong, the permissions
+  the app needs are:
+    chmod +x install.sh                    # this installer
+    chmod +x uninstall.sh                  # the uninstaller
+    chmod +x Copirka2/Copirka2             # the main binary
+    chmod +x Copirka2/chrome_crashpad_handler
+  After a normal "sh install.sh" the permissions are already set for you —
+  this block is only for manual/troubleshooting use.
+
 RUN
   From the applications menu of your desktop environment, or run
   "Copirka2" from a terminal. If the menu entry doesn't appear — log out
@@ -27,6 +37,19 @@ TROUBLESHOOTING
   If the app fails to start, run the binary from a terminal and read the
   output. The most common cause on fresh systems is a missing shared
   library — install it via your package manager as the terminal suggests.
+
+  Menu entry or icon missing?
+  The installer already refreshes the desktop/icon caches, but some desktop
+  environments only pick changes up after a re-login. If the icon is still
+  blank:
+    1. Log out and back in.
+    2. Re-run the installer, or refresh the caches manually:
+         update-desktop-database ~/.local/share/applications
+         gtk-update-icon-cache -f -t ~/.local/share/icons/hicolor
+       (use the /usr/share/... paths for a system-wide install, with sudo)
+    3. Check that the desktop file exists and points at the icon:
+         cat ~/.local/share/applications/Copirka2.desktop
+       The Icon= line should point at the installed icon.png.
 
 Project: {github}
 Issues: {github_issues}

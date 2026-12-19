@@ -9,7 +9,7 @@ const { config, paths, readme } = require('./config');
 const ROOT_DIR = paths.rootDir;
 const basePkg = JSON.parse(fs.readFileSync(paths.srcPackage, 'utf8'));
 
-const MODES = ['readme', 'release', 'portable', 'linux-portable', 'linux-full', 'all'];
+const MODES = ['readme', 'release', 'portable', 'linux-portable', 'linux-full', 'macos-portable', 'all'];
 
 const HELP_TEXT = `
 Copirka2 README Build System
@@ -23,6 +23,7 @@ Modes:
   portable              Build a single English README.txt for Windows portable (temp folder)
   linux-portable        Build a single English README.txt for Linux portable (temp folder)
   linux-full            Build a single English README.txt for Linux full (temp folder)
+  macos-portable        Build a single English README.txt for macOS portable (temp folder)
 
 Options:
       --langs <list>    Comma-separated language codes (e.g. "ru,en,de"). Default: all
@@ -284,6 +285,14 @@ const SHIPPED_VARIANTS = {
     template: readme.templates.linuxFull,
     tempDir: readme.output.linuxFullTempDir,
     nwVersion: config.nw.platforms.linux?.version || config.nw.defaultVersion
+  },
+  'macos-portable': {
+    label: 'macOS portable',
+    edition: 'Portable',
+    os: 'macOS',
+    template: readme.templates.macosPortable,
+    tempDir: readme.output.macosPortableTempDir,
+    nwVersion: config.nw.platforms.mac?.version || config.nw.defaultVersion
   }
 };
 
@@ -292,7 +301,8 @@ const TASKS = {
   release: buildReleases,
   portable: (t) => buildShippedReadme(t, SHIPPED_VARIANTS.portable),
   'linux-portable': (t) => buildShippedReadme(t, SHIPPED_VARIANTS['linux-portable']),
-  'linux-full': (t) => buildShippedReadme(t, SHIPPED_VARIANTS['linux-full'])
+  'linux-full': (t) => buildShippedReadme(t, SHIPPED_VARIANTS['linux-full']),
+  'macos-portable': (t) => buildShippedReadme(t, SHIPPED_VARIANTS['macos-portable'])
 };
 
 // === OUTPUT MANAGEMENT ===
@@ -303,7 +313,8 @@ function cleanOutputs() {
     readme.output.releaseLocalesDir,
     readme.output.portableTempDir,
     readme.output.linuxPortableTempDir,
-    readme.output.linuxFullTempDir
+    readme.output.linuxFullTempDir,
+    readme.output.macosPortableTempDir
   ];
   for (const dir of dirs) {
     if (fs.existsSync(dir)) fs.rmSync(dir, { recursive: true, force: true });
@@ -322,7 +333,7 @@ function resolveLangs(value, allLangs) {
 // === CLI & INTERACTIVE MENU ===
 
 async function promptSelection() {
-  const SHIPPED_MODES = new Set(['portable', 'linux-portable', 'linux-full']);
+  const SHIPPED_MODES = new Set(['portable', 'linux-portable', 'linux-full', 'macos-portable']);
   if (!process.stdin.isTTY) return { mode: 'all', langs: null };
 
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
@@ -333,10 +344,11 @@ async function promptSelection() {
     console.log('  [3] Portable README.txt (Windows)');
     console.log('  [4] Linux portable README.txt');
     console.log('  [5] Linux full README.txt');
-    console.log('  [6] All [default]\n');
+    console.log('  [6] macOS portable README.txt');
+    console.log('  [7] All [default]\n');
 
-    const modeByAnswer = { '1': 'readme', '2': 'release', '3': 'portable', '4': 'linux-portable', '5': 'linux-full', '6': 'all' };
-    const answer = (await rl.question('Select target [1-6] (Enter = 6): ')).trim() || '6';
+    const modeByAnswer = { '1': 'readme', '2': 'release', '3': 'portable', '4': 'linux-portable', '5': 'linux-full', '6': 'macos-portable', '7': 'all' };
+    const answer = (await rl.question('Select target [1-7] (Enter = 7): ')).trim() || '7';
     const mode = modeByAnswer[answer];
     if (!mode) throw new Error(`Invalid selection "${answer}".`);
     if (SHIPPED_MODES.has(mode)) return { mode, langs: null };
@@ -392,7 +404,7 @@ async function main() {
 
   // Shipped-README (Windows/Linux portable & Linux full) are always English-only,
   // so report the actual language instead of the full --langs selection.
-  const SHIPPED_MODES = new Set(['portable', 'linux-portable', 'linux-full']);
+  const SHIPPED_MODES = new Set(['portable', 'linux-portable', 'linux-full', 'macos-portable']);
   const rootLang = readme.languages.find((l) => l.root) || { code: 'en' };
   const shownLangs = SHIPPED_MODES.has(mode) ? [rootLang.code] : langs.map((l) => l.code);
 

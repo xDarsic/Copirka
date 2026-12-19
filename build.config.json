@@ -130,6 +130,7 @@
       "portable": "./readme-template/portable-app.readme-template.txt",
       "linuxPortable": "./readme-template/linux_portable.txt",
       "linuxFull": "./readme-template/linux_full.txt",
+      "macosPortable": "./readme-template/macos_portable.txt",
       "translations": "./readme-template/readme.translations.mjs"
     },
     "output": {
@@ -138,7 +139,8 @@
       "releaseLocalesDir": "./docs/release-locales",
       "portableTempDir": "./build-tmp/readme",
       "linuxPortableTempDir": "./build-tmp/readme-linux-portable",
-      "linuxFullTempDir": "./build-tmp/readme-linux-full"
+      "linuxFullTempDir": "./build-tmp/readme-linux-full",
+      "macosPortableTempDir": "./build-tmp/readme-macos-portable"
     },
     "banner": {
       "src": "assets/gitImages/copirka2-banner.png",
