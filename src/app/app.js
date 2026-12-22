@@ -435,7 +435,7 @@ class App {
           this.session.touch();
           this.ui.showToast(this.i18n.t('toast_profile_exported'));
         } catch (err) {
-          this.popups.openError(`${this.i18n.t('err_export_prefix')}: ${err.message}`);
+          this.popups.openError(`${this.i18n.t('err_export_prefix')}: ${this.session.storageError(err)}`);
         }
       });
     });
