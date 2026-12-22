@@ -97,6 +97,40 @@ class CryptoService {
       keyBuffer.fill(0);
     }
   }
+
+  generatePassword(length = 20) {
+    // Похожие символы (l, I, O, 0, 1) исключены — их путают при ручном вводе.
+    const lower = 'abcdefghijkmnopqrstuvwxyz';
+    const upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+    const digits = '23456789';
+    const special = '!@#$%^&*()-_=+[]{}<>?~';
+
+    // Отбраковка: берём байты, пока не попадём в диапазон, кратный размеру
+    // набора. Иначе остаток от деления делает начало алфавита вероятнее.
+    const randomIndex = (setLength) => {
+      const limit = Math.floor(256 / setLength) * setLength;
+      let byte;
+      do {
+        byte = crypto.randomBytes(1)[0];
+      } while (byte >= limit);
+      return byte % setLength;
+    };
+
+    const pickFrom = (set) => set[randomIndex(set.length)];
+
+    // По одному символу из каждого набора — гарантия всех типов.
+    const chars = [lower, upper, digits, special].map(pickFrom);
+    const all = lower + upper + digits + special;
+    while (chars.length < length) chars.push(pickFrom(all));
+
+    // Перемешивание Фишера—Йетса на криптослучайных числах,
+    // иначе первые символы всегда предсказуемо из «своих» наборов.
+    for (let i = chars.length - 1; i > 0; i--) {
+      const j = randomIndex(i + 1);
+      [chars[i], chars[j]] = [chars[j], chars[i]];
+    }
+    return chars.join('');
+  }
 }
 
 export default CryptoService;

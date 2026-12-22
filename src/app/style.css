@@ -162,7 +162,7 @@ section.active-section {
   white-space: nowrap;
 }
 
-.section-header > div {
+.section-header>div {
   flex-shrink: 0;
 }
 
@@ -557,6 +557,35 @@ section.active-section {
 .password-field__toggle:hover {
   color: var(--text-main);
   background: rgba(255, 255, 255, 0.06);
+}
+
+.pass-links {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+}
+
+.link-btn {
+  color: var(--text-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.link-btn:hover {
+  color: var(--text-main);
+}
+
+/* «Очистить» резервирует место, но невидима, пока поле пусто:
+   display прятал бы её целиком, и ссылка «Придумать» прыгала бы. */
+.link-btn--clear {
+  visibility: hidden;
+}
+
+.link-btn--clear.is-visible {
+  visibility: visible;
 }
 
 .profile-pills {

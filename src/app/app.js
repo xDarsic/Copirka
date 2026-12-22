@@ -504,10 +504,48 @@ class App {
     document.getElementById('input-entry-pass').value = entry ? entry.password : '';
     document.getElementById('input-entry-note').value = entry ? entry.note : '';
 
+    // Полное восстановление состояния ссылок и поля — форма не должна
+    // помнить ничего с прошлого открытия.
+    const passLinks = document.getElementById('pass-links');
+    if (passLinks) passLinks.style.display = entry ? 'none' : 'flex';
+
+    const clearLink = document.querySelector('[data-action="clear-pass"]');
+    clearLink?.classList.remove('is-visible');
+
+    const passInput = document.getElementById('input-entry-pass');
+    passInput.type = 'password'; // генерация могла оставить поле раскрытым
+    const eyeBtn = document.querySelector('[data-toggle-pass="input-entry-pass"]');
+    if (eyeBtn) eyeBtn.style.opacity = '0.6';
+
     this.ui.showSection('entry-form');
   }
 
   bindEntryFormEvents() {
+    const passInput = document.getElementById('input-entry-pass');
+    const clearLink = document.querySelector('[data-action="clear-pass"]');
+    const eyeBtn = document.querySelector('[data-toggle-pass="input-entry-pass"]');
+
+    document.addEventListener('click', (e) => {
+      const gen = e.target.closest('[data-action="generate-pass"]');
+      if (gen) {
+        passInput.value = this.crypto.generatePassword();
+        passInput.type = 'text'; // поле раскрывается, как договаривались
+        if (eyeBtn) eyeBtn.style.opacity = '1'; // глазик в состояние «показано»
+        clearLink?.classList.add('is-visible');
+        return;
+      }
+
+      if (e.target.closest('[data-action="clear-pass"]')) {
+        passInput.value = '';
+        passInput.focus();
+        clearLink?.classList.remove('is-visible');
+      }
+    });
+
+    passInput.addEventListener('input', () => {
+      clearLink?.classList.toggle('is-visible', passInput.value.length > 0);
+    });
+
     document.getElementById('form-entry').addEventListener('submit', (e) => {
       e.preventDefault();
       const data = {

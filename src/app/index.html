@@ -180,8 +180,12 @@
         <div class="input-group">
           <label class="input-label" data-i18n="label_password">Пароль</label>
           <div class="password-field">
-            <input id="input-entry-pass" type="password" class="input" data-i18n-placeholder="ph_password" required>
+            <input id="input-entry-pass" type="password" class="input" data-i18n-placeholder="ph_password" autocomplete="new-password" autocapitalize="off" spellcheck="false" required>
             <button type="button" class="password-field__toggle" data-toggle-pass="input-entry-pass">👁</button>
+          </div>
+          <div class="pass-links" id="pass-links">
+            <span class="link-btn" data-action="generate-pass" data-i18n="link_generate_pass">Придумать пароль</span>
+            <span class="link-btn link-btn--clear" data-action="clear-pass" data-i18n="link_clear_pass">Очистить</span>
           </div>
         </div>
 
