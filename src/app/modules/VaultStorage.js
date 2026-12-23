@@ -480,6 +480,15 @@ class VaultStorage {
         };
     }
 
+    suggestProfileName(baseName) {
+        const clean = String(baseName || '').trim() || 'Imported';
+        const taken = new Set(this.listProfiles().map((p) => p.name.toLowerCase()));
+        if (!taken.has(clean.toLowerCase())) return clean;
+        for (let n = 2; ; n++) {
+            const candidate = `${clean} (${n})`;
+            if (!taken.has(candidate.toLowerCase())) return candidate;
+        }
+    }
 
     importProfile(sourceFilePath, masterPassword, { customName = null, useDpapi = false } = {}) {
         //const { profileName, raw } = this.peekImportFile(sourceFilePath);
@@ -515,7 +524,7 @@ class VaultStorage {
                 this.addEntry(id, localKey, item);
             }
             return { id, key: localKey, name: finalName, useDpapi };
-            
+
         } finally {
             this.crypto.wipeKey(exportKey);
         }

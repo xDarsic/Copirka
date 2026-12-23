@@ -280,23 +280,12 @@
     <span><a href="https://github.com/xDarsic/" rel="noreferrer" title="github автора xDarsic"
         style="color: #64748b;">xDarsic</a></span>
     <span class="app-footer__sep">•</span>
-    <span id="year" class="app-footer__copy">© 2026</span>
+    <span id="footer_copy" class="app-footer__copy">© 2026-2027</span>
   </footer>
   <script>
-    const months = {
-      jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5,
-      jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11
-    };
-
-    function parseDate(str) {
-      const match = str.match(/^(\d{1,2})\s+([A-Za-z]{3})\.?\s+(\d{4})$/);
-      return new Date(+match[3], months[match[2].toLowerCase()], +match[1]);
-    }
-
-    const nowYear = new Date().getFullYear();
-    const versionYear = new Date(parseDate(nw.App.manifest?.version_date)).getFullYear();
-    const year = document.getElementById('year');
-    if (nowYear > versionYear) { year.textContent = Number(year.textContent()) + 1 }
+    const current = new Date().getFullYear();
+    const footer_copy = document.getElementById('footer_copy');
+    if (current===2026){ footer_copy.textContent = footer_copy.textContent.replace('-2027','') }
   </script>
 
 </body>

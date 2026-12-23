@@ -64,8 +64,8 @@ class PopupManager {
   openTerms() {
     const version = nw.App.manifest?.version || '2.1.0';
     this.openWindow('terms', {
-      width: 400,
-      height: 480,
+      width: 450,
+      height: 650,
       min_width: 340,
       min_height: 360
     }, {
@@ -108,8 +108,8 @@ class PopupManager {
       .replaceAll('{about_end}', about_end);
 
     this.openWindow('about', {
-      width: 370,
-      height: 360,
+      width: 380,
+      height: 385,
       min_width: 320,
       min_height: 280
     }, {

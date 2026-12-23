@@ -284,7 +284,7 @@ class App {
         const modalRes = await this.ui.askPassword('verify_import', {
           isImport: true,
           showNameInput: isNameTaken,
-          defaultName: isNameTaken ? `${profileName} (2)` : profileName,
+          defaultName: isNameTaken ? this.storage.suggestProfileName(profileName) : profileName,
           showDpapiCheckbox: this.session.isDpapiAvailable()
         });
 
@@ -368,7 +368,7 @@ class App {
         this.reloadVaultEntries();
         this.ui.showToast(this.i18n.t('toast_moved_trash'));
       }
-    }, emptyKey);
+    }, emptyKey, { showMove: !query });
   }
 
   moveEntry(entryId, direction) {

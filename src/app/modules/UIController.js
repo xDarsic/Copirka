@@ -178,8 +178,9 @@ class UIController {
     });
   }
 
-  renderEntries(entries, handlers, emptyKey = 'empty_vault') {
+  renderEntries(entries, handlers, emptyKey = 'empty_vault', options = {}) {
     const list = document.getElementById('vault-list');
+    const showMove = options.showMove !== false;
     list.innerHTML = '';
 
     if (entries.length === 0) {
@@ -205,8 +206,8 @@ class UIController {
               <div class="dropdown__menu">
                 <button class="dropdown__item" data-action="reveal">${this.i18n.t('act_reveal')}</button>
                 <button class="dropdown__item" data-action="edit">${this.i18n.t('act_edit')}</button>
-                ${index > 0 ? `<button class="dropdown__item" data-action="up">${this.i18n.t('act_move_up')}</button>` : ''}
-                ${index < entries.length - 1 ? `<button class="dropdown__item" data-action="down">${this.i18n.t('act_move_down')}</button>` : ''}
+                ${showMove && index > 0 ? `<button class="dropdown__item" data-action="up">${this.i18n.t('act_move_up')}</button>` : ''}
+                ${showMove && index < entries.length - 1 ? `<button class="dropdown__item" data-action="down">${this.i18n.t('act_move_down')}</button>` : ''}
                 <button class="dropdown__item dropdown__item--danger" data-action="delete">${this.i18n.t('act_delete')}</button>
               </div>
             </div>
